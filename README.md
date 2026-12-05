@@ -10,8 +10,11 @@ Un mini roguelite de fantasía oscura: fija símbolos en una máquina de cinco r
 4. Los símbolos tienen probabilidades distintas: daga 21%, espada 16%, escudo 17%, poción 14%, ficha 16%, calavera 10% y comodín 6%. El comodín copia el símbolo de mayor valor de la tirada.
 5. Dos símbolos iguales mejoran su efecto. Tres iguales activan un crítico. Tres consecutivos en la fila central dan +8 daño; cinco iguales hacen jackpot: +20 daño y +20 fichas. Encadena críticos para ganar +3 daño por racha, hasta +12. El comodín también puede completar líneas y jackpots.
 6. Al derrotar a un enemigo, escoge una de tres reliquias aleatorias para cambiar tu configuración. Cada enemigo tiene una regla propia, visible sobre la escena.
+7. Elige **Reto diario** para jugar la misma secuencia que el resto de jugadores. Al terminar, comparte tu resultado desde el móvil o copia el reto con su enlace reproducible.
 
 Los rodillos avanzan a un ritmo legible para que puedas elegir cuándo fijar cada uno. La racha de críticos acumula hasta +12 daño. Entre combates aparecen tres reliquias aleatorias. El tono del escenario cambia en cada piso. Las teclas 1–5 reservan o liberan rodillos; la barra espaciadora inicia el giro o fija el siguiente. **Sonido** activa efectos generados localmente. **Pantalla** cambia a pantalla completa. El récord y la preferencia de sonido se guardan en el almacenamiento local del navegador.
+
+El reto usa la fecha de Madrid como semilla y fija el resultado de cada rodillo antes de animarlo, así que los tiempos de parada y el rendimiento del dispositivo no cambian la tirada diaria. El enlace `?daily=AAAA-MM-DD` vuelve a abrir el reto de esa fecha. Los resultados se comparten desde el dispositivo; no se envían a un servidor.
 
 ## Ejecutar
 

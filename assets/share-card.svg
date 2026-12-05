@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="wood" x2="1" y2="1"><stop stop-color="#76502c"/><stop offset=".2" stop-color="#382316"/><stop offset=".72" stop-color="#1a120d"/><stop offset="1" stop-color="#654123"/></linearGradient>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f3e7c7"/><stop offset="1" stop-color="#c6ae7c"/></linearGradient>
+    <radialGradient id="moon"><stop stop-color="#ffe5a2" stop-opacity=".9"/><stop offset="1" stop-color="#e4a449" stop-opacity="0"/></radialGradient>
+    <pattern id="grain" width="150" height="35" patternUnits="userSpaceOnUse"><path d="M0 10C36 2 65 19 111 8s27-2 39 0M18 29c24-8 43 2 68-3" fill="none" stroke="#d49a4e" stroke-opacity=".12" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#130e0b"/>
+  <rect x="28" y="26" width="1144" height="578" rx="8" fill="url(#wood)" stroke="#bd8d43" stroke-width="6"/>
+  <rect x="39" y="37" width="1122" height="556" rx="5" fill="url(#grain)" stroke="#4c311b" stroke-width="3"/>
+  <rect x="57" y="53" width="1086" height="58" rx="4" fill="#20140d" stroke="#bd8d43" stroke-width="2"/>
+  <path d="M80 82h110m820 0h110" stroke="#b8873d" stroke-width="2"/>
+  <g fill="#f5cb6a"><circle cx="72" cy="82" r="4"/><circle cx="95" cy="82" r="4"/><circle cx="118" cy="82" r="4"/><circle cx="1082" cy="82" r="4"/><circle cx="1105" cy="82" r="4"/><circle cx="1128" cy="82" r="4"/></g>
+  <text x="600" y="91" text-anchor="middle" fill="#f2d18a" font-family="Georgia,serif" font-size="25" font-weight="bold" letter-spacing="7">LA CRIPTA DE HIERRO</text>
+  <text x="92" y="190" fill="#f1d38f" font-family="Georgia,serif" font-weight="bold" font-size="57">Un giro.</text>
+  <text x="92" y="254" fill="#f1d38f" font-family="Georgia,serif" font-weight="bold" font-size="57">Cinco guardianes.</text>
+  <text x="94" y="302" fill="#c9b48e" font-family="Georgia,serif" font-size="24">Una oportunidad para conquistar la cripta.</text>
+  <rect x="93" y="352" width="468" height="47" rx="4" fill="#281a10" stroke="#ab7b36" stroke-width="2"/>
+  <path d="m119 375 8-14 8 14-8 14z" fill="#f0c55d"/>
+  <text x="151" y="383" fill="#ecd08b" font-family="Courier New,monospace" font-size="17" font-weight="bold" letter-spacing="2">RETO DIARIO · MISMA TIRADA</text>
+  <text x="95" y="477" fill="#aa9169" font-family="Courier New,monospace" font-size="16" letter-spacing="1">Detén los rodillos. Conquista la cripta.</text>
+  <text x="95" y="509" fill="#aa9169" font-family="Courier New,monospace" font-size="16" letter-spacing="1">Comparte tu marca. ¿Puedes superarme?</text>
+  <g transform="translate(652 151)">
+    <circle cx="245" cy="55" r="74" fill="url(#moon)"/><circle cx="245" cy="55" r="20" fill="#eed9a4"/>
+    <path d="M-12 226 70 145l53 40 77-92 82 92 66-59 92 64v54H-12z" fill="#34303a"/>
+    <path d="M-12 221 82 180l68 34 71-45 89 50 71-35 77 48v25H-12z" fill="#46333a"/>
+    <rect x="143" y="177" width="82" height="68" fill="#241a1a" stroke="#ae8144" stroke-width="4"/>
+    <path d="M160 245v-31q0-24 24-24t24 24v31" fill="#100c0b"/>
+    <g transform="translate(0 276)">
+      <rect x="-5" y="0" width="470" height="126" rx="7" fill="#21150e" stroke="#bc8d43" stroke-width="4"/>
+      <g transform="translate(11 10)">
+        <g><rect width="82" height="106" rx="4" fill="#a77b38" stroke="#f1d28c" stroke-width="2"/><rect x="5" y="5" width="72" height="96" fill="url(#paper)"/><path d="M41 20 56 60H45l-4 18-4-18H26z" fill="#c2cbd0" stroke="#5d4b37" stroke-width="3"/><path d="M34 68h14v5H34zm5 5h4v18h-4z" fill="#704622"/></g>
+        <g transform="translate(91)"><rect width="82" height="106" rx="4" fill="#a77b38" stroke="#f1d28c" stroke-width="2"/><rect x="5" y="5" width="72" height="96" fill="url(#paper)"/><path d="M22 49a19 19 0 1 1 38 0c0 11-7 14-9 20H31c-2-6-9-9-9-20z" fill="#e2d4b6" stroke="#5d4b37" stroke-width="3"/><circle cx="34" cy="50" r="5" fill="#282120"/><circle cx="48" cy="50" r="5" fill="#282120"/><path d="M31 70h20v7H31z" fill="#bd8d43"/></g>
+        <g transform="translate(182)"><rect width="82" height="106" rx="4" fill="#a77b38" stroke="#f1d28c" stroke-width="2"/><rect x="5" y="5" width="72" height="96" fill="url(#paper)"/><path d="M41 15 57 58l-16 12-16-12z" fill="#b9d1d1" stroke="#41535a" stroke-width="3"/><path d="M36 66h10v5H36zm3 5h4v18h-4z" fill="#704622"/></g>
+        <g transform="translate(273)"><rect width="82" height="106" rx="4" fill="#a77b38" stroke="#f1d28c" stroke-width="2"/><rect x="5" y="5" width="72" height="96" fill="url(#paper)"/><ellipse cx="41" cy="72" rx="23" ry="10" fill="#cf952f" stroke="#74501e" stroke-width="3"/><ellipse cx="41" cy="60" rx="23" ry="10" fill="#f3cf64" stroke="#80531c" stroke-width="3"/><path d="M40 51v17m5-13c-4-4-12-1-8 3 5 4 11 2 9 7-1 4-8 5-12 1" fill="none" stroke="#80531c" stroke-width="3"/></g>
+        <g transform="translate(364)"><rect width="82" height="106" rx="4" fill="#a77b38" stroke="#f1d28c" stroke-width="2"/><rect x="5" y="5" width="72" height="96" fill="url(#paper)"/><circle cx="41" cy="56" r="21" fill="#9476b5" stroke="#4c3a61" stroke-width="3"/><path d="m41 32 6 18 18 6-18 6-6 18-6-18-18-6 18-6z" fill="#fff0ad" stroke="#785392" stroke-width="2"/></g>
+      </g>
+    </g>
+  </g>
+</svg>

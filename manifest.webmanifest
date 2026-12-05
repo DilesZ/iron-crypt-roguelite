@@ -2,7 +2,7 @@
   "id": "./",
   "name": "La cripta de hierro",
   "short_name": "La Cripta",
-  "description": "Un roguelite de rodillos y combate en una cripta maldita.",
+  "description": "Un roguelite de rodillos y combate en una cripta maldita. Juega el reto diario con la misma tirada para todos.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
