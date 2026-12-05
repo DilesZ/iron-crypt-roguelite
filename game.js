@@ -1,69 +1,248 @@
 (()=>{
-    const $=s=>document.querySelector(s),reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const symbols=[
-      {id:'dagger',name:'Daga',weight:21},{id:'sword',name:'Espada',weight:16},{id:'shield',name:'Escudo',weight:17},
-      {id:'potion',name:'Poción',weight:14},{id:'coin',name:'Ficha',weight:16},{id:'skull',name:'Calavera',weight:10},{id:'wild',name:'Comodín',weight:6}
-    ];
-    function gameRandom(){return game?.rng?game.rng():Math.random();}
-    function seededRandom(seed){let state=2166136261;for(const char of seed)state=Math.imul(state^char.charCodeAt(0),16777619);state>>>=0;if(!state)state=0x9e3779b9;return()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296;};}
-    function validDailyDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;const time=Date.parse(`${value}T00:00:00Z`);return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value?value:null;}
-    function todayKey(){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));return `${parts.year}-${parts.month}-${parts.day}`;}
-    function dailyDateLabel(value){return new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'Europe/Madrid'}).format(new Date(`${value}T00:00:00Z`));}
-    function rollSymbol(randomSource=gameRandom){let n=randomSource()*symbols.reduce((sum,s)=>sum+s.weight,0);for(const s of symbols){n-=s.weight;if(n<0)return s;}return symbols[0];}
-    const foes=[
-      {name:'Esqueleto errante',hp:26,atk:4,reward:8,id:'skeleton',trait:'HUESOS DUROS · GOLPE 4'},
-      {name:'Murciélago infernal',hp:32,atk:5,reward:11,id:'rat',trait:'SALTO · +2 SI NO BLOQUEAS'},
-      {name:'Ángel caído',hp:40,atk:6,reward:15,id:'knight',trait:'MALDICIÓN · CADA CALAVERA +2'},
-      {name:'Espectro de ceniza',hp:48,atk:7,reward:20,id:'witch',trait:'VAMPIRO · ROBA VIDA SI FALLAS'},
-      {name:'Gárgola despierta',hp:62,atk:9,reward:32,id:'boss',trait:'IRA · CADA TURNO GOLPEA MÁS'}
-    ];
-    const foeAssets=['assets/actors/skeleton/idle.png','assets/gothic-pack/assets/enemies/gothic-demon-bat.png','assets/gothic-pack/assets/enemies/gothic-fallen-angel.png','assets/gothic-pack/assets/enemies/gothic-shadow-specter.png','assets/gothic-pack/assets/enemies/gothic-gargoyle-awakened.png'];
-    const skeletonWalk=Array.from({length:4},(_,i)=>`assets/actors/skeleton/walk-${i+1}.png`),skeletonAttack=Array.from({length:3},(_,i)=>`assets/actors/skeleton/attack-${i+1}.png`);
-    let game,audioContext=null,soundOn=false;
-    const bestKey='ironCryptBestV1',bestRead=()=>{try{return Number(localStorage.getItem(bestKey))||0;}catch{return 0;}};
-    const dailyStreakKey='ironCryptDailyStreakV1',dailyStreakDateKey='ironCryptDailyStreakDateV1';
-    function dailyStreakRead(){try{return Math.max(0,Number(localStorage.getItem(dailyStreakKey))||0);}catch{return 0;}}
-    function recordDailyCompletion(){if(game.mode!=='daily'||game.challengeDate!==todayKey())return dailyStreakRead();try{const last=localStorage.getItem(dailyStreakDateKey);if(last===game.challengeDate)return dailyStreakRead();const previous=new Date(`${game.challengeDate}T00:00:00Z`);previous.setUTCDate(previous.getUTCDate()-1);const streak=last===previous.toISOString().slice(0,10)?dailyStreakRead()+1:1;localStorage.setItem(dailyStreakKey,String(streak));localStorage.setItem(dailyStreakDateKey,game.challengeDate);return streak;}catch{return dailyStreakRead();}}
-    function fresh(focusSpin=false,challengeDate=null){clearInterval(game?.timer);clearInterval(game?.actorTimer);$('#modal').hidden=true;$('#shareFallback').hidden=true;game={floor:0,gold:0,hp:40,maxHp:40,enemyHp:foes[0].hp,reels:[],held:new Set(),spinning:false,stopped:0,turn:1,rage:0,streak:0,totalDamage:0,totalCoins:0,up:{dagger:4,sword:7,shield:4,potion:5,coin:0,ward:0},over:false,mode:challengeDate?'daily':'classic',challengeDate,rng:challengeDate?seededRandom(`iron-crypt:${challengeDate}`):null,log:challengeDate?'Esta es la misma tirada para todos. Elige cuándo fijar cada rodillo.':'El esqueleto bloquea el paso. Detén los rodillos a tu manera.'};game.reels=Array.from({length:5},()=>rollSymbol());buildReels();update();updateSoundButton();animateSkeleton();if(focusSpin)$('#spin').focus();}
-    function buildReels(){const root=$('#reels');root.innerHTML='';for(let i=0;i<5;i++){const x=62+i*178;root.insertAdjacentHTML('beforeend',`<g class="reel" id="reel-${i}" role="button" tabindex="0" aria-label="Rodillo ${i+1}. Haz clic para reservarlo"><rect x="${x+2}" y="388" width="160" height="122" rx="8" fill="#110d0a" opacity=".8"/><rect x="${x}" y="385" width="160" height="122" rx="8" fill="#b48238" stroke="#f2d28a" stroke-width="2"/><rect x="${x+5}" y="390" width="150" height="112" rx="5" fill="url(#reelPaper)" stroke="#49351f" stroke-width="3"/><text class="slot-number" x="${x+13}" y="402">0${i+1}</text><text class="slot-name" id="name-${i}" x="${x+147}" y="402" text-anchor="end">DAGA</text><path d="M${x+10} 408h140M${x+10} 489h140" stroke="#65492c" stroke-opacity=".35"/><use class="slot-top" id="top-${i}" href="#icon-shield" x="${x+61}" y="403" width="38" height="38"/><rect x="${x+9}" y="437" width="142" height="27" rx="3" class="payline"/><use class="slot-center" id="center-${i}" href="#icon-dagger" x="${x+53}" y="426" width="54" height="54"/><use class="slot-bottom" id="bottom-${i}" href="#icon-coin" x="${x+61}" y="461" width="38" height="38"/><rect class="shine" x="${x+8}" y="391" width="30" height="109" fill="#fff" opacity=".12"/><circle cx="${x+80}" cy="496" r="3" fill="#87602c"/></g>`);setReel(i,game.reels[i]);const node=$(`#reel-${i}`);node.addEventListener('click',()=>toggleHold(i));node.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();e.stopPropagation();toggleHold(i);}});}}
-    function setReel(i,sym){game.reels[i]=sym;const center=$(`#center-${i}`),top=$(`#top-${i}`),bottom=$(`#bottom-${i}`);center.setAttribute('href',`#icon-${sym.id}`);top.setAttribute('href',`#icon-${rollSymbol(Math.random).id}`);bottom.setAttribute('href',`#icon-${rollSymbol(Math.random).id}`);$(`#name-${i}`).textContent=sym.name.toUpperCase();}
-    function update(){const e=foes[Math.min(game.floor,foes.length-1)];$('#floor').textContent=String(game.floor+1).padStart(2,'0');$('#gold').textContent=game.gold;$('#best').textContent=bestRead()||'—';$('#dailyStreak').textContent=dailyStreakRead();$('#enemyName').textContent=e.name.toUpperCase();$('#enemyTrait').textContent=e.trait;$('#foeSprite').setAttribute('href',foeAssets[game.floor]);$('#biomeTint').setAttribute('fill',['#526b9a','#a44258','#dbb253','#57a3b2','#bd4a37'][game.floor]);$('#enemyHp').textContent=`${Math.max(0,game.enemyHp)} / ${e.hp}`;$('#enemyBar').setAttribute('width',String(172*Math.max(0,game.enemyHp)/e.hp));$('#playerHp').textContent=`${game.hp} / ${game.maxHp}`;$('#playerBar').setAttribute('width',String(172*game.hp/game.maxHp));$('#buildStatus').textContent=`DAG ${game.up.dagger} · ESP ${game.up.sword} · ESC ${game.up.shield} · CUR ${game.up.potion}`;$('#buildLine').textContent=`Daga ${game.up.dagger} · Espada ${game.up.sword} · Escudo ${game.up.shield} · Cura ${game.up.potion} · Fichas +${game.up.coin} · Sello ${game.up.ward}`;$('#turnLabel').textContent=game.spinning?`FIJA EL RODILLO ${Math.min(5,game.stopped+1)}`:game.streak?`RACHA ×${game.streak} · TURNO ${game.turn}`:`TURNO ${game.turn} · TU DESTINO`;$('#slotStatus').textContent=game.spinning?'PULSA PARA FIJAR EL SIGUIENTE':'HAZ CLIC EN UN SÍMBOLO PARA GUARDARLO';$('#holdStatus').textContent=`RESERVAS ${game.held.size} / 2`;$('#spin').textContent=game.spinning?`Parar ${Math.min(5,game.stopped+1)} / 5`:'Girar';$('#spin').disabled=game.over;$('#message').textContent=game.log;$('#runHint').textContent=game.mode==='daily'?`Reto diario · ${dailyDateLabel(game.challengeDate)} · misma secuencia para todos`:'Reserva dos símbolos · teclas 1–5 para fijar rodillos · espacio para girar y detener';$('#dailyBtn').setAttribute('aria-pressed',String(game.mode==='daily'));const active=game.spinning?nextOpenReel():-1;for(let i=0;i<5;i++){$(`#reel-${i}`).classList.toggle('held',game.held.has(i));$(`#reel-${i}`).classList.toggle('current',i===active);$('#reel-'+i).setAttribute('aria-pressed',String(game.held.has(i)));$('#reel-'+i).setAttribute('aria-label',`Rodillo ${i+1}: ${game.reels[i].name}${game.held.has(i)?', reservado':''}. Haz clic para ${game.held.has(i)?'soltarlo':'reservarlo'}`);}}
-    function toggleHold(index){if(game.over||game.spinning)return;if(game.held.has(index)){game.held.delete(index);game.log=`Rodillo ${index+1} liberado. Puedes reservar otro.`;sound('tap');}else if(game.held.size<2){game.held.add(index);game.log=`${game.reels[index].name} reservado. Seguirá en su sitio al girar.`;sound('hold');}else{game.log='La runa solo alcanza a dos rodillos. Libera uno antes de reservar otro.';sound('deny');}update();}
-    function nextOpenReel(){while(game.stopped<5&&game.held.has(game.stopped))game.stopped++;return game.stopped;}
-    function animateSkeleton(){clearInterval(game.actorTimer);if(game.floor!==0||reducedMotion){$('#foeSprite').setAttribute('href',foeAssets[game.floor]);return;}let frame=0;game.actorTimer=setInterval(()=>{$('#foeSprite').setAttribute('href',skeletonWalk[frame++%skeletonWalk.length]);},165);}
-    function attackSkeleton(){if(game.floor!==0)return;if(reducedMotion){$('#foeSprite').setAttribute('href',foeAssets[game.floor]);return;}clearInterval(game.actorTimer);let frame=0;game.actorTimer=setInterval(()=>{if(frame<skeletonAttack.length){$('#foeSprite').setAttribute('href',skeletonAttack[frame++]);return;}clearInterval(game.actorTimer);animateSkeleton();},125);}
-    function flash(selector,className,duration){const node=$(selector);node.classList.remove(className);void node.getBoundingClientRect();node.classList.add(className);setTimeout(()=>node.classList.remove(className),duration);}
-    function spawnText(value,x,y,color='#ffe296'){const node=document.createElementNS('http://www.w3.org/2000/svg','text');node.setAttribute('x',x);node.setAttribute('y',y);node.setAttribute('text-anchor','middle');node.setAttribute('fill',color);node.setAttribute('class','fx-number');node.textContent=value;$('#fx-layer').append(node);setTimeout(()=>node.remove(),1000);}
-    function burst(x,y,color='#f3c55f',amount=12){const root=$('#fx-layer');for(let i=0;i<amount;i++){const a=Math.PI*2*i/amount+Math.random()*.3,d=18+Math.random()*32,c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',String(1+Math.random()*2.5));c.setAttribute('fill',color);c.setAttribute('class','fx-particle');c.style.setProperty('--dx',`${Math.cos(a)*d}px`);c.style.setProperty('--dy',`${Math.sin(a)*d-14}px`);root.append(c);setTimeout(()=>c.remove(),700);}}
-    function sound(kind,index=0){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioContext??=new AC();if(audioContext.state==='suspended')audioContext.resume();const now=audioContext.currentTime,seq={spin:[[110,.18,'sawtooth']],stop:[[300+index*62,.1,'triangle']],tap:[[420,.045,'triangle']],hold:[[620,.12,'sine']],deny:[[125,.13,'square']],hit:[[92,.16,'sawtooth']],coin:[[740,.1,'sine'],[990,.14,'sine']],heal:[[520,.11,'sine'],[780,.15,'sine']],resolve:[[360,.1,'triangle'],[540,.12,'triangle'],[810,.2,'sine']],win:[[520,.15,'sine'],[660,.15,'sine'],[790,.2,'sine'],[1050,.28,'sine']],curse:[[180,.12,'square'],[110,.19,'sawtooth']]},notes=seq[kind]||[];notes.forEach(([hz,dur,wave],i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain(),t=now+i*.09;osc.type=wave;osc.frequency.setValueAtTime(hz,t);if(kind==='spin')osc.frequency.exponentialRampToValueAtTime(190,t+dur);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+dur+.02);});}catch{}}
-    function updateSoundButton(){const b=$('#soundBtn');b.setAttribute('aria-pressed',String(soundOn));b.textContent=soundOn?'♫ sonido ON':'♫ sonido OFF';b.title=soundOn?'Silenciar efectos de sonido':'Activar efectos de sonido';}
-    function toggleSound(){soundOn=!soundOn;try{localStorage.setItem('ironCryptSoundV1',String(soundOn));}catch{}updateSoundButton();sound(soundOn?'resolve':'tap');}
-    function recordBest(){const score=game.gold+game.floor*10,best=bestRead();if(score>best){try{localStorage.setItem(bestKey,String(score));}catch{}$('#best').textContent=score;return score;}return best;}
-    function toggleFullscreen(){if(document.fullscreenElement){document.exitFullscreen?.();return;}document.documentElement.requestFullscreen?.().catch(()=>{game.log='El navegador no permitió la pantalla completa.';update();});}
-    function startOrStop(){if(game.over)return;if(!game.spinning){game.spinTargets=Array.from({length:5},()=>rollSymbol());for(const i of game.held)game.spinTargets[i]=game.reels[i];game.spinning=true;game.stopped=0;for(let i=0;i<5;i++)if(!game.held.has(i))$('#reel-'+i).classList.add('reel-roll');nextOpenReel();game.spinTicks=Array(5).fill(0);game.timer=setInterval(()=>{for(let i=game.stopped;i<5;i++)if(!game.held.has(i)){game.spinTicks[i]++;setReel(i,rollSymbol(Math.random));}},reducedMotion?440:160);game.log='¡Girando! Pulsa para detener cada símbolo. Tus reservas permanecen.';sound('spin');update();return;}
-      const index=nextOpenReel();if(index>=5){clearInterval(game.timer);game.spinning=false;resolve();return;}const reel=$('#reel-'+index);reel.classList.remove('reel-roll');setReel(index,game.spinTargets[index]);flash(`#reel-${index}`,'settled',260);sound('stop',index);game.stopped=index+1;nextOpenReel();if(game.stopped>=5){clearInterval(game.timer);game.spinning=false;sound('resolve');resolve();}else{game.log=`Rodillo ${index+1} fijado en ${game.reels[index].name}.`;update();}}
-    function resolve(){const foe=foes[Math.min(game.floor,foes.length-1)],count=Object.fromEntries(symbols.map(s=>[s.id,0]));game.reels.forEach(s=>count[s.id]++);const wilds=count.wild||0;delete count.wild;let wildTarget=null;if(wilds){const score=id=>({dagger:game.up.dagger+4,sword:game.up.sword+4,shield:game.up.shield+2,potion:game.up.potion+(game.hp<game.maxHp?5:0),coin:1+game.up.coin}[id])*(count[id]||0);wildTarget=['dagger','sword','shield','potion','coin'].sort((a,b)=>score(b)-score(a))[0];count[wildTarget]=(count[wildTarget]||0)+wilds;}const effective=game.reels.map(s=>s.id==='wild'?wildTarget:s.id),line=effective.some((id,i)=>i<3&&id&&id===effective[i+1]&&id===effective[i+2]),jackpot=effective[0]&&effective.every(id=>id===effective[0]),critical=Object.values(count).some(n=>n>=3)||line||jackpot;game.streak=critical?Math.min(5,game.streak+1):0;const streakBonus=critical?Math.max(0,game.streak-1)*3:0;let dmg=(count.dagger||0)*game.up.dagger+(count.sword||0)*game.up.sword,block=(count.shield||0)*game.up.shield,heal=(count.potion||0)*game.up.potion,loot=(count.coin||0)*(1+game.up.coin),curse=count.skull||0;
-      if(count.dagger>=2)dmg+=5;if(count.sword>=2)dmg+=8;if(count.shield>=2)block+=4;if(count.potion>=2)heal+=4;if(count.coin>=2)loot+=2;
-       if(count.dagger>=3)dmg+=12;if(count.sword>=3)dmg+=18;if(count.shield>=3)block+=10;if(count.potion>=3)heal+=10;if(count.coin>=3)loot+=5;if(line)dmg+=8;if(streakBonus)dmg+=streakBonus;if(jackpot){dmg+=20;loot+=20;}
-       dmg=Number.isFinite(dmg)?Math.max(0,Math.floor(dmg)):0;block=Number.isFinite(block)?Math.max(0,Math.floor(block)):0;heal=Number.isFinite(heal)?Math.max(0,Math.floor(heal)):0;loot=Number.isFinite(loot)?Math.max(0,Math.floor(loot)):0;curse=Number.isFinite(curse)?Math.max(0,Math.floor(curse)):0;if(jackpot||line){const first=jackpot?0:effective.findIndex((id,i)=>i<3&&id&&id===effective[i+1]&&id===effective[i+2]);const last=jackpot?4:first+2;for(let i=first;i<=last;i++)flash(`#reel-${i}`,'settled',700);burst(506,450,jackpot?'#fff0a1':'#9ee3a1',jackpot?32:20);}
-       game.enemyHp=Math.max(0,game.enemyHp-dmg);game.totalDamage=(Number.isFinite(game.totalDamage)?game.totalDamage:0)+dmg;const hpBefore=Number.isFinite(game.hp)?game.hp:game.maxHp;const actualHeal=Math.min(heal,Math.max(0,game.maxHp-hpBefore));game.hp=hpBefore+actualHeal;game.gold=(Number.isFinite(game.gold)?game.gold:0)+loot;game.totalCoins=(Number.isFinite(game.totalCoins)?game.totalCoins:0)+loot;game.held.clear();
-       if(dmg){flash('#foeAsset','foe-hit',500);flash('#heroAsset','hero-attack',260);flash('#scene','screen-hit',520);spawnText(`${jackpot?'¡JACKPOT! ':line?'¡LÍNEA! ':critical?'¡CRÍTICO! ':''}−${dmg}`,728,174,jackpot?'#fff0a1':'#ffe18b');burst(720,224,jackpot?'#fff0a1':'#ffd472',jackpot?25:15);sound(jackpot?'win':'hit');}
-      if(actualHeal){spawnText(`+${actualHeal}`,264,173,'#b8e889');burst(264,236,'#b7df83',10);sound('heal');}if(loot){spawnText(`+${loot} ✦`,490,160,'#ffe18b');burst(500,225,'#f3c55f',10);sound('coin');}
-      if(game.enemyHp===0){game.gold+=foe.reward;game.totalCoins+=foe.reward;game.log=`¡${foe.name} derrotado! +${foe.reward} fichas de recompensa.`;sound('win');update();if(game.floor===foes.length-1){game.over=true;update();showEnd(true);return;}showShop();return;}
-      let curseDamage=Math.max(0,curse*(foe.id==='knight'?2:2)-game.up.ward),incoming=foe.atk+curseDamage;if(foe.id==='rat'&&block===0)incoming+=2;if(foe.id==='boss'){game.rage=Math.min(5,game.rage+1);incoming+=game.rage;}incoming=Math.max(0,incoming-block);
-      const siphon=foe.id==='witch'&&dmg===0?2:0;game.hp=Math.max(0,(Number.isFinite(game.hp)?game.hp:hpBefore)-incoming-siphon);game.turn++;
-      if(incoming+siphon){flash('#heroAsset','foe-hit',500);flash('#scene','screen-hit',520);spawnText(`−${incoming+siphon}`,264,173,'#ff8873');burst(264,235,'#e26453',12);sound(foe.id==='knight'&&curse?'curse':'hit');attackSkeleton();}
-       game.log=`${jackpot?'¡JACKPOT! +20 fichas · ':line?'¡LÍNEA! +8 daño · ':critical?'¡CRÍTICO! · ':''}${streakBonus?'racha +'+streakBonus+' daño · ':''}${dmg?dmg+' daño · ':''}${block?block+' defensa · ':''}${actualHeal?'+'+actualHeal+' vida · ':''}${loot?'+'+loot+' fichas · ':''}${curse?'☠ '+curse+' maldición'+(curse>1?'es':'')+' · ':''}${foe.id==='rat'&&block===0?'el murciélago se lanza · ':''}${foe.id==='boss'?'ira '+game.rage+' · ':''}${siphon?'el espectro roba 2 · ':''}recibes ${incoming+siphon} daño.`;update();if(game.hp===0){game.over=true;update();showEnd(false);}}
-    function setChallengeUrl(date){const url=new URL(location.href);if(date)url.searchParams.set('daily',date);else url.searchParams.delete('daily');history.replaceState(null,'',url);}
-    function startDaily(date=todayKey()){const challengeDate=validDailyDate(date);if(!challengeDate)return;if(game&&!game.over&&$('#modal').hidden&&(game.floor>0||game.turn>1||game.spinning)&&!window.confirm('Empezar el reto diario reiniciará esta partida. ¿Continuar?'))return;setChallengeUrl(challengeDate);fresh(false,challengeDate);}
-    function startClassic(){setChallengeUrl(null);fresh();}
-    async function shareRun(){if(game.mode!=='daily')return;const url=new URL(location.href);url.searchParams.set('daily',game.challengeDate);const score=game.gold+game.floor*10,result=game.floor===foes.length-1&&game.hp>0?'¡Cripta conquistada!':`Piso ${game.floor+1}`;const text=`🗡️ LA CRIPTA DE HIERRO\nReto diario · ${dailyDateLabel(game.challengeDate)}\n${result} · ${score} puntos · ${game.totalDamage} de daño.\nRacha diaria: ${dailyStreakRead()} días.\n¿Puedes superar mi resultado?`;const button=$('#shareRun'),field=$('#shareFallback'),payload=`${text}\n${url.href}`;field.hidden=true;field.value='';try{if(navigator.share){await navigator.share({title:'Reto diario · La cripta de hierro',text,url:url.href});button.textContent='Resultado compartido';}else{let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(payload);copied=true;}}catch{}if(!copied){field.value=payload;field.hidden=false;field.focus();field.select();copied=document.execCommand('copy');if(!copied){button.textContent='Texto listo para copiar';return;}field.hidden=true;button.focus();}button.textContent='¡Copiado! Comparte el reto';}setTimeout(()=>{if(button.isConnected)button.textContent='Compartir reto';},2200);}catch(error){if(error.name!=='AbortError'){field.value=payload;field.hidden=false;field.focus();field.select();button.textContent='Texto listo para copiar';}}}
-    function showShop(){const modal=$('#modal'),choices=$('#choices');$('#shareRun').hidden=true;$('#shareFallback').hidden=true;$('#modalTitle').textContent='Elige una mejora';$('#modalText').textContent=`El tabernero deja sus reliquias en la mesa. Tienes ${game.gold} fichas.`;choices.innerHTML='';const upgrades=[['dagger','Daga de plata','+2 daño por daga',8],['sword','Filo rúnico','+3 daño por espada',10],['shield','Broquel pesado','+2 defensa por escudo',8],['potion','Tónico rojo','+2 cura por poción',8],['heart','Corazón de roble','+8 vida máxima y cura',12],['coin','Bolsa mimética','+1 ficha por cada símbolo $',7],['ward','Sello de hueso','reduce el daño de maldición en 2',9]];for(let i=upgrades.length-1;i>0;i--){const j=Math.floor(gameRandom()*(i+1));[upgrades[i],upgrades[j]]=[upgrades[j],upgrades[i]];}if(!upgrades.slice(0,3).some(u=>u[3]<=game.gold)){const affordable=upgrades.find(u=>u[3]<=game.gold);if(affordable)upgrades[2]=affordable;}upgrades.splice(3);
-      for(const[id,name,desc,cost]of upgrades){const b=document.createElement('button');b.className='choice';b.innerHTML=`${name}<span style="float:right;color:#efbd54">${cost} fichas</span><small>${desc}</small>`;b.onclick=()=>{if(game.gold<cost){$('#modalText').textContent='No tienes fichas suficientes. Elige otra reliquia o continúa.';return;}game.gold-=cost;if(id==='heart'){game.maxHp+=8;game.hp=Math.min(game.maxHp,game.hp+8);}else if(id==='coin')game.up.coin++;else if(id==='ward')game.up.ward+=2;else game.up[id]+=id==='sword'?3:2;game.log=`Reliquia adquirida: ${name}.`;sound('coin');nextFloor();};choices.append(b);}$('#continue').textContent='Seguir sin comprar';$('#continue').onclick=nextFloor;modal.hidden=false;choices.querySelector('button')?.focus();}
-    function nextFloor(){$('#modal').hidden=true;clearInterval(game.actorTimer);game.floor++;game.hp=Math.min(game.maxHp,game.hp+8);game.enemyHp=foes[game.floor].hp;game.turn=1;game.streak=0;game.log='La cripta se abre ante ti. Recuperas 8 de vida.';update();animateSkeleton();$('#spin').focus();}
-    function showEnd(win){const best=recordBest(),dailyStreak=recordDailyCompletion(),score=game.gold+game.floor*10,dailySummary=game.challengeDate?`Reto diario · ${dailyDateLabel(game.challengeDate)} · racha ${dailyStreak} ${dailyStreak===1?'día':'días'}. `:'';$('#dailyStreak').textContent=dailyStreak;$('#modalTitle').textContent=win?'¡La cripta es tuya!':'Fin de la partida';$('#modalText').textContent=dailySummary+(win?`Has vencido a todos los guardianes. ${game.gold} fichas · ${game.totalDamage} daño · ${game.totalCoins} fichas recogidas · puntuación ${score} · récord ${best}.`:`Llegaste al piso ${game.floor+1}. ${game.gold} fichas · ${game.totalDamage} daño · ${game.totalCoins} fichas recogidas · puntuación ${score} · récord ${best}.`);$('#choices').innerHTML='';$('#shareRun').hidden=game.mode!=='daily';$('#shareFallback').hidden=true;$('#shareRun').textContent='Compartir reto';$('#continue').textContent=game.mode==='daily'?'Repetir reto':'Jugar otra vez';$('#continue').onclick=()=>game.mode==='daily'?startDaily(game.challengeDate):startClassic();$('#modal').hidden=false;$('#continue').focus();}
-    try{soundOn=localStorage.getItem('ironCryptSoundV1')==='true';}catch{}
-    $('#soundBtn').addEventListener('click',toggleSound);$('#fullscreenBtn').addEventListener('click',toggleFullscreen);document.addEventListener('fullscreenchange',()=>{$('#fullscreenBtn').textContent=document.fullscreenElement?'⛶ salir':'⛶ pantalla';});
-    $('#spin').addEventListener('click',startOrStop);$('#reset').addEventListener('click',startClassic);$('#dailyBtn').addEventListener('click',()=>startDaily());$('#shareRun').addEventListener('click',shareRun);$('#modal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const items=[...$('#modal').querySelectorAll('button:not(:disabled),textarea:not([disabled]):not([hidden])')];if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});window.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='5'&&$('#modal').hidden){toggleHold(Number(e.key)-1);return;}if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&!e.target.closest?.('button,[role="button"],textarea')&&$('#modal').hidden){e.preventDefault();startOrStop();}});const initialDaily=validDailyDate(new URLSearchParams(location.search).get('daily'));fresh(false,initialDaily);if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  })();
-
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],NS='http://www.w3.org/2000/svg',reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const symbols=[['dagger','Daga',21],['sword','Espada',16],['shield','Escudo',17],['potion','Poción',14],['coin','Ficha',16],['skull','Calavera',10],['wild','Comodín',6]].map(([id,name,weight])=>({id,name,weight}));
+  const roles={
+    templar:{name:'Templario',role:'Vanguardia',asset:'gothic-knight-templar.png',skill:'+1 daño con armas',cost:0},
+    bishop:{name:'Obispo',role:'Sanador',asset:'gothic-bishop.png',skill:'+1 cura por poción',cost:12},
+    monk:{name:'Monje',role:'Defensor',asset:'gothic-hooded-monk.png',skill:'+3 defensa con escudos',cost:13},
+    keeper:{name:'Guardián',role:'Baluarte',asset:'gothic-cathedral-keeper.png',skill:'recibes 1 daño menos',cost:15},
+    choir:{name:'Corista',role:'Apoyo',asset:'gothic-choir-boy.png',skill:'+1 ficha por cada ficha',cost:14}
+  };
+  const foes={
+    bones:{name:'Esqueleto',asset:'assets/actors/skeleton/idle.png',hp:8},
+    bat:{name:'Murciélago infernal',asset:'assets/gothic-pack/assets/enemies/gothic-demon-bat.png',hp:7},
+    revenant:{name:'Revenante ósea',asset:'assets/gothic-pack/assets/enemies/gothic-bone-revenant.png',hp:12},
+    angel:{name:'Ángel caído',asset:'assets/gothic-pack/assets/enemies/gothic-fallen-angel.png',hp:16},
+    specter:{name:'Espectro de ceniza',asset:'assets/gothic-pack/assets/enemies/gothic-shadow-specter.png',hp:16},
+    gargoyle:{name:'Gárgola despierta',asset:'assets/gothic-pack/assets/enemies/gothic-gargoyle-awakened.png',hp:22}
+  };
+  const maps=[
+    {name:'CRIPTA DE LOS HUESOS',encounter:'Los guardianes del osario',trait:'Manada · +1 ataque por enemigo extra',atk:2,reward:11,members:['bones','bat'],mechanic:'pack',tint:'#7691bb',sky:['#25263b','#66505e','#bb7951'],building:'gothic-crypt-entrance.png',door:'gothic-stone-altar.png',decor:'gothic-gargoyle.png',prop:'gothic-iron-candelabra.png',floor:'gothic-stone-floor.png'},
+    {name:'CLAUSTRO ANEGADO',encounter:'La guardia del agua negra',trait:'Salto · +2 si no alzas escudo',atk:3,reward:13,members:['bat','bat','bones'],mechanic:'leap',tint:'#407f9b',sky:['#132d42','#285669','#527b7c'],building:'gothic-flying-buttress.png',door:'gothic-bell-tower.png',decor:'gothic-rose-window.png',prop:'gothic-votive-candles.png',floor:'gothic-crypt-stone.png'},
+    {name:'NAVE CARMESÍ',encounter:'El coro de los caídos',trait:'Maldición · cada calavera añade 2 daño',atk:4,reward:16,members:['angel','bat','bat'],mechanic:'curse',tint:'#a34353',sky:['#351b31','#733647','#c16b51'],building:'gothic-cathedral-facade.png',door:'gothic-stone-altar.png',decor:'gothic-rose-window.png',prop:'gothic-sacred-book.png',floor:'gothic-nave-carpet.png'},
+    {name:'CATACUMBAS DE CENIZA',encounter:'La procesión velada',trait:'Vampirismo · roba vida si no haces daño',atk:5,reward:19,members:['specter','revenant','bat'],mechanic:'drain',tint:'#72627f',sky:['#292438','#574553','#988179'],building:'gothic-bell-tower.png',door:'gothic-crypt-entrance.png',decor:'gothic-pillar.png',prop:'gothic-rosary.png',floor:'gothic-stained-glass-tile.png'},
+    {name:'BASTIÓN DE HIERRO',encounter:'Los perros de la muralla',trait:'Ira · +1 ataque tras cada turno',atk:5,reward:23,members:['gargoyle','revenant','revenant'],mechanic:'rage',tint:'#b36a3e',sky:['#33212a','#754331','#cb8050'],building:'gothic-flying-buttress.png',door:'gothic-bell-tower.png',decor:'gothic-gargoyle.png',prop:'gothic-holy-chalice.png',floor:'gothic-checkered-marble.png'},
+    {name:'TRONO DEL REY HUECO',encounter:'El rey y su guardia final',trait:'Jefe · ira creciente y robo de vida',atk:7,reward:35,members:['gargoyle','angel','specter'],mechanic:'boss',tint:'#c14b43',sky:['#241622','#5f2e3b','#bd5945'],building:'gothic-cathedral-facade.png',door:'gothic-stone-altar.png',decor:'gothic-gargoyle.png',prop:'gothic-holy-chalice.png',floor:'gothic-stained-glass-tile.png'}
+  ];
+  const gearList=[
+    {id:'silver-edge',name:'Filo de plata',slot:'Arma',cost:10,skill:'+2 daño por daga y espada',effect:'weapon'},
+    {id:'bell-mail',name:'Cota de campana',slot:'Armadura',cost:12,skill:'reduce en 2 cada golpe recibido',effect:'armor'},
+    {id:'ash-rosary',name:'Rosario de ceniza',slot:'Amuleto',cost:11,skill:'+2 cura por poción',effect:'heal'},
+    {id:'votive-key',name:'Llave votiva',slot:'Amuleto',cost:13,skill:'+1 ficha por símbolo de oro',effect:'coin'}
+  ];
+  const relics=[
+    {id:'dagger',name:'Acero dentado',desc:'+2 daño por daga',cost:8},{id:'sword',name:'Filo rúnico',desc:'+3 daño por espada',cost:9},
+    {id:'shield',name:'Broquel pesado',desc:'+2 defensa por escudo',cost:8},{id:'potion',name:'Tónico rojo',desc:'+2 cura por poción',cost:8},
+    {id:'heart',name:'Corazón de roble',desc:'+8 vida máxima y cura',cost:12},{id:'coin',name:'Bolsa mimética',desc:'+1 ficha por símbolo de oro',cost:8},
+    {id:'ward',name:'Sello de hueso',desc:'reduce la maldición en 2',cost:9}
+  ];
+  let game,audioContext=null,soundOn=false,enemySignature='';
+  const bestKey='ironCryptBestV1',streakKey='ironCryptDailyStreakV1',streakDateKey='ironCryptDailyStreakDateV1';
+  const bestRead=()=>{try{return Number(localStorage.getItem(bestKey))||0;}catch{return 0;}};
+  function streakRead(){try{return Math.max(0,Number(localStorage.getItem(streakKey))||0);}catch{return 0;}}
+  function seeded(seed){let n=2166136261;for(const c of seed)n=Math.imul(n^c.charCodeAt(0),16777619);n>>>=0;if(!n)n=0x9e3779b9;return()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return(n>>>0)/4294967296;};}
+  function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return null;const t=Date.parse(v+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===v?v:null;}
+  function today(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
+  function dateLabel(v){return new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'Europe/Madrid'}).format(new Date(v+'T00:00:00Z'));}
+  function recordStreak(){if(game.mode!=='daily'||game.date!==today())return streakRead();try{const old=localStorage.getItem(streakDateKey);if(old===game.date)return streakRead();const prev=new Date(game.date+'T00:00:00Z');prev.setUTCDate(prev.getUTCDate()-1);const value=old===prev.toISOString().slice(0,10)?streakRead()+1:1;localStorage.setItem(streakKey,String(value));localStorage.setItem(streakDateKey,game.date);return value;}catch{return streakRead();}}
+  const rng=()=>game?.rng?game.rng():Math.random();
+  function roll(source=rng){let n=source()*100;for(const s of symbols){n-=s.weight;if(n<0)return s;}return symbols[0];}
+  const mapNow=()=>maps[Math.min(game.floor,maps.length-1)],alive=()=>game.enemies.filter(e=>e.hp>0);
+  const hpNow=()=>game.enemies.reduce((s,e)=>s+e.hp,0),hpMax=()=>game.enemies.reduce((s,e)=>s+e.maxHp,0);
+  const has=id=>game.party.some(x=>x.id===id);
+  function node(tag,attrs={},text=''){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));if(text)e.textContent=text;return e;}
+  function href(q,path){$(q).setAttribute('href',path);}
+  function mapScene(){
+    const m=mapNow();$('#mapName').textContent=m.name;$('#enemyName').textContent=m.encounter.toUpperCase();$('#enemyTrait').textContent=m.trait.toUpperCase();$('#biomeTint').setAttribute('fill',m.tint);
+    m.sky.forEach((c,i)=>$('#screenSky').children[i]?.setAttribute('stop-color',c));
+    href('#mapBuilding','assets/gothic-pack/assets/buildings/'+m.building);href('#mapDoor','assets/gothic-pack/assets/buildings/'+m.door);href('#mapDecoration','assets/gothic-pack/assets/environment/'+m.decor);
+    const folder=/^(gothic-votive|gothic-sacred|gothic-rosary|gothic-holy)/.test(m.prop)?'items/':'environment/';
+    href('#mapProp','assets/gothic-pack/assets/'+folder+m.prop);href('#floorTile','assets/gothic-pack/assets/tilesets/'+m.floor);
+    const scene=$('#scene');scene.classList.remove('map-enter');void scene.getBoundingClientRect();scene.classList.add('map-enter');
+  }
+  function drawParty(){
+    const root=$('#partySprites');root.replaceChildren();const count=game.party.length,step=Math.min(91,330/Math.max(1,count-1)),start=260-step*(count-1)/2;
+    game.party.forEach((member,i)=>{const x=start+i*step,g=node('g',{class:'party-member hero-idle',id:'party-'+member.id,style:'animation-delay:'+(i*.13)+'s'});
+      g.append(node('ellipse',{cx:x,cy:306,rx:38,ry:8,fill:'#090a0d',opacity:'.72'}));
+      g.append(node('image',{href:'assets/gothic-pack/assets/characters/'+roles[member.id].asset,x:x-45,y:173,width:90,height:138,preserveAspectRatio:'xMidYMid meet',class:'pixel-asset'}));
+      g.append(node('text',{x,y:322,'text-anchor':'middle',fill:'#f0d7a2','font-size':9,'font-weight':'bold','paint-order':'stroke',stroke:'#21150f','stroke-width':3},roles[member.id].name.toUpperCase()));root.append(g);
+    });
+  }
+  function drawEnemies(){
+    const list=alive(),sig=list.map(e=>e.id).join('|');if(sig===enemySignature)return;enemySignature=sig;
+    const root=$('#enemySprites');root.replaceChildren();const step=Math.min(132,310/Math.max(1,list.length-1)),start=752-step*(list.length-1)/2;
+    list.forEach((enemy,i)=>{const x=start+i*step,art=foes[enemy.id],g=node('g',{class:'enemy-member foe-idle',id:'enemy-'+i,style:'animation-delay:'+(i*.16)+'s'});
+      g.append(node('ellipse',{cx:x,cy:306,rx:40,ry:8,fill:'#090a0d',opacity:'.74'}));
+      g.append(node('image',{href:art.asset,x:x-52,y:166,width:104,height:145,preserveAspectRatio:'xMidYMid meet',class:'pixel-asset'}));
+      g.append(node('text',{x,y:322,'text-anchor':'middle',fill:'#f4b998','font-size':8,'font-weight':'bold','paint-order':'stroke',stroke:'#241515','stroke-width':3},art.name.toUpperCase()));root.append(g);
+    });
+  }
+  function setReel(i,s){
+    game.reels[i]=s;const c=$('#center-'+i);if(!c)return;c.setAttribute('href','#icon-'+s.id);
+    $('#top-'+i).setAttribute('href','#icon-'+roll(()=>Math.random()).id);$('#bottom-'+i).setAttribute('href','#icon-'+roll(()=>Math.random()).id);$('#name-'+i).textContent=s.name.toUpperCase();
+  }
+  function buildReels(){
+    const root=$('#reels');root.replaceChildren();const n=game.reelCount,start=(1000-(n*160+(n-1)*18))/2;
+    for(let i=0;i<n;i++){const x=start+i*178,g=node('g',{class:'reel',id:'reel-'+i,role:'button',tabindex:'0','aria-label':'Rodillo '+(i+1),'aria-pressed':'false'});
+      g.innerHTML='<rect x="'+(x+2)+'" y="388" width="160" height="122" rx="8" fill="#110d0a" opacity=".8"/><rect x="'+x+'" y="385" width="160" height="122" rx="8" fill="#b48238" stroke="#f2d28a" stroke-width="2"/><rect x="'+(x+5)+'" y="390" width="150" height="112" rx="5" fill="url(#reelPaper)" stroke="#49351f" stroke-width="3"/><text class="slot-number" x="'+(x+13)+'" y="402">0'+(i+1)+'</text><text class="slot-name" id="name-'+i+'" x="'+(x+147)+'" y="402" text-anchor="end">DAGA</text><path d="M'+(x+10)+' 408h140M'+(x+10)+' 489h140" stroke="#65492c" stroke-opacity=".35"/><use class="slot-top" id="top-'+i+'" href="#icon-shield" x="'+(x+61)+'" y="403" width="38" height="38"/><rect x="'+(x+9)+'" y="437" width="142" height="27" rx="3" class="payline"/><use class="slot-center" id="center-'+i+'" href="#icon-dagger" x="'+(x+53)+'" y="426" width="54" height="54"/><use class="slot-bottom" id="bottom-'+i+'" href="#icon-coin" x="'+(x+61)+'" y="461" width="38" height="38"/><rect class="shine" x="'+(x+8)+'" y="391" width="30" height="109" fill=\"#fff\" opacity=\".12\"/><circle cx=\"'+(x+80)+'\" cy=\"496\" r=\"3\" fill=\"#87602c\"/>';
+      if(n===1)g.setAttribute('transform','translate(500 447) scale(1.32) translate(-500 -447)');root.append(g);setReel(i,game.reels[i]);g.addEventListener('click',()=>toggleHold(i));g.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();e.stopPropagation();toggleHold(i);}});
+    }
+  }
+  function holdLimit(){return Math.min(2,Math.max(0,game.reelCount-1));}
+  function nextOpen(){while(game.stopped<game.reelCount&&game.held.has(game.stopped))game.stopped++;return game.stopped;}
+  function update(){
+    const m=mapNow(),h=hpNow(),max=hpMax(),count=alive().length;
+    $('#floor').textContent=String(game.floor+1).padStart(2,'0');$('#gold').textContent=game.gold;$('#best').textContent=bestRead()||'—';$('#dailyStreak').textContent=streakRead();
+    $('#enemyHp').textContent=count+' en pie · '+h+' / '+max;$('#enemyBar').setAttribute('width',String(max?172*h/max:0));
+    $('#playerHp').textContent=game.hp+' / '+game.maxHp;$('#playerBar').setAttribute('width',String(172*game.hp/game.maxHp));
+    $('#buildStatus').textContent=game.party.length+' '+(game.party.length===1?'MIEMBRO':'MIEMBROS')+' · '+game.reelCount+' / 5 RODILLOS';
+    $('#buildLine').textContent=game.reelCount+' '+(game.reelCount===1?'rodillo':'rodillos')+' · Daga '+game.up.dagger+' · Espada '+game.up.sword+' · Escudo '+game.up.shield+' · Cura '+game.up.potion+' · Fichas +'+game.up.coin;
+    $('#partyLine').textContent=game.party.map(x=>roles[x.id].name+' ('+roles[x.id].skill+')').join(' · ');
+    const gear=Object.values(game.equipment).filter(Boolean);$('#gearLine').textContent=gear.length?gear.map(x=>x.name).join(' · '):'Sin equipo';
+    $('#turnLabel').textContent=game.spinning?'FIJA '+Math.min(game.reelCount,game.stopped+1)+' / '+game.reelCount:game.streak?'RACHA ×'+game.streak+' · TURNO '+game.turn:'TURNO '+game.turn+' · TU DESTINO';
+    $('#slotStatus').textContent=game.spinning?'PULSA PARA FIJAR EL SIGUIENTE':'UN GIRO POR TURNO · MEJORA EN LA TIENDA';
+    $('#holdStatus').textContent='RESERVAS '+game.held.size+' / '+holdLimit();$('#spin').textContent=game.spinning?'Parar '+Math.min(game.reelCount,game.stopped+1)+' / '+game.reelCount:'Girar';
+    $('#spin').disabled=game.over;$('#message').textContent=game.log;
+    $('#runHint').textContent=game.mode==='daily'?'Reto diario · '+dateLabel(game.date)+' · mismas tiradas para todos':'Desbloquea hasta 5 rodillos · teclas 1–5 para reservar · espacio para girar';
+    $('#dailyBtn').setAttribute('aria-pressed',String(game.mode==='daily'));
+    const current=game.spinning?nextOpen():-1;
+    for(let i=0;i<game.reelCount;i++){const r=$('#reel-'+i);if(!r)continue;r.classList.toggle('held',game.held.has(i));r.classList.toggle('current',i===current);r.setAttribute('aria-pressed',String(game.held.has(i)));r.setAttribute('aria-label','Rodillo '+(i+1)+': '+game.reels[i].name+(game.held.has(i)?', reservado':'')+'. Pulsa para '+(game.held.has(i)?'liberarlo':'reservarlo'));}
+    drawEnemies();
+  }
+  function refreshScene(){mapScene();enemySignature='';update();drawParty();}
+  function toggleHold(i){
+    if(game.over||game.spinning)return;
+    if(game.held.has(i)){game.held.delete(i);game.log='Rodillo '+(i+1)+' liberado.';sound('tap');}
+    else if(game.held.size<holdLimit()){game.held.add(i);game.log=game.reels[i].name+' reservado para el siguiente turno.';sound('hold');}
+    else{game.log=holdLimit()?'La runa solo alcanza a '+holdLimit()+' rodillos.':'Desbloquea un segundo rodillo para reservar símbolos.';sound('deny');}
+    update();
+  }
+  function targets(){
+    if(game.mode==='daily')return Array.from({length:5},(_,i)=>roll(seeded('iron-crypt:'+game.date+':'+game.floor+':'+game.turn+':'+i)));
+    return Array.from({length:5},()=>roll(Math.random));
+  }
+  function flash(q,cls,duration){const e=$(q);if(!e)return;e.classList.remove(cls);void e.getBoundingClientRect();e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),duration);}
+  function spin(){
+    if(game.over)return;
+    if(!game.spinning){
+      game.spinTargets=targets().slice(0,game.reelCount);for(const i of game.held)game.spinTargets[i]=game.reels[i];
+      game.spinning=true;game.stopped=0;for(let i=0;i<game.reelCount;i++)if(!game.held.has(i))$('#reel-'+i).classList.add('reel-roll');nextOpen();
+      game.timer=setInterval(()=>{for(let i=game.stopped;i<game.reelCount;i++)if(!game.held.has(i))setReel(i,roll(Math.random));},reduced?420:135);
+      game.log='Los rodillos giran. Decide cuándo fijar cada símbolo.';sound('spin');update();return;
+    }
+    const i=nextOpen();if(i>=game.reelCount){clearInterval(game.timer);game.spinning=false;resolve();return;}
+    $('#reel-'+i).classList.remove('reel-roll');setReel(i,game.spinTargets[i]);flash('#reel-'+i,'settled',260);sound('stop',i);game.stopped=i+1;nextOpen();
+    if(game.stopped>=game.reelCount){clearInterval(game.timer);game.spinning=false;sound('resolve');resolve();}
+    else{game.log='Rodillo '+(i+1)+' fijado en '+game.reels[i].name+'.';update();}
+  }
+  function textFx(value,x,y,color='#ffe296'){const t=node('text',{x,y,'text-anchor':'middle',fill:color,class:'fx-number'},value);$('#fx-layer').append(t);setTimeout(()=>t.remove(),1000);}
+  function burst(x,y,color='#f3c55f',amount=12){const root=$('#fx-layer');for(let i=0;i<amount;i++){const a=Math.PI*2*i/amount+Math.random()*.3,d=18+Math.random()*32,p=node('circle',{cx:x,cy:y,r:1+Math.random()*2.5,fill:color,class:'fx-particle'});p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',(Math.sin(a)*d-14)+'px');root.append(p);setTimeout(()=>p.remove(),700);}}
+  function sound(kind,index=0){
+    if(!soundOn)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audioContext??=new Audio();if(audioContext.state==='suspended')audioContext.resume();const now=audioContext.currentTime,seq={spin:[[110,.18,'sawtooth']],stop:[[300+index*62,.1,'triangle']],tap:[[420,.045,'triangle']],hold:[[620,.12,'sine']],deny:[[125,.13,'square']],hit:[[92,.16,'sawtooth']],coin:[[740,.1,'sine'],[990,.14,'sine']],heal:[[520,.11,'sine'],[780,.15,'sine']],resolve:[[360,.1,'triangle'],[540,.12,'triangle'],[810,.2,'sine']],win:[[520,.15,'sine'],[660,.15,'sine'],[790,.2,'sine'],[1050,.28,'sine']],curse:[[180,.12,'square'],[110,.19,'sawtooth']]},notes=seq[kind]||[];notes.forEach(([hz,d,w],i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain(),t=now+i*.09;o.type=w;o.frequency.setValueAtTime(hz,t);if(kind==='spin')o.frequency.exponentialRampToValueAtTime(190,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.055,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+d+.02);});}catch{}
+  }
+  function updateSound(){const b=$('#soundBtn');b.setAttribute('aria-pressed',String(soundOn));b.textContent=soundOn?'♫ sonido ON':'♫ sonido OFF';b.title=soundOn?'Silenciar efectos de sonido':'Activar efectos de sonido';}
+  function countRoll(){
+    const counts=Object.fromEntries(symbols.map(s=>[s.id,0]));game.reels.forEach(s=>counts[s.id]++);const wilds=counts.wild;delete counts.wild;let target=null;
+    if(wilds){const score=id=>({dagger:game.up.dagger+4,sword:game.up.sword+4,shield:game.up.shield+2,potion:game.up.potion+(game.hp<game.maxHp?5:0),coin:1+game.up.coin}[id]*(counts[id]||0));target=['dagger','sword','shield','potion','coin'].sort((a,b)=>score(b)-score(a))[0];counts[target]=(counts[target]||0)+wilds;}
+    return{counts,effective:game.reels.map(s=>s.id==='wild'?target:s.id)};
+  }
+  function applyDamage(amount){let left=amount;for(const e of game.enemies){if(left<=0)break;if(e.hp<=0)continue;const hit=Math.min(e.hp,left);e.hp-=hit;left-=hit;}}
+  function animateParty(cls,duration){$$('.party-member').forEach(e=>flash('#'+e.id,cls,duration));}
+  function resolve(){
+    const m=mapNow(),aliveBefore=alive().length,{counts,effective}=countRoll();
+    const line=effective.length>=3&&effective.some((id,i)=>i<effective.length-2&&id&&id===effective[i+1]&&id===effective[i+2]);
+    const jackpot=effective.length===5&&effective.every(id=>id===effective[0]),critical=Object.values(counts).some(n=>n>=3)||line||jackpot;
+    game.streak=critical?Math.min(5,game.streak+1):0;const streakDmg=critical?Math.max(0,game.streak-1)*3:0;
+    let dmg=(counts.dagger||0)*game.up.dagger+(counts.sword||0)*game.up.sword,block=(counts.shield||0)*game.up.shield,heal=(counts.potion||0)*game.up.potion,loot=(counts.coin||0)*(1+game.up.coin),curse=counts.skull||0;
+    if(counts.dagger>=2)dmg+=5;if(counts.sword>=2)dmg+=8;if(counts.shield>=2)block+=4;if(counts.potion>=2)heal+=4;if(counts.coin>=2)loot+=2;
+    if(counts.dagger>=3)dmg+=12;if(counts.sword>=3)dmg+=18;if(counts.shield>=3)block+=10;if(counts.potion>=3)heal+=10;if(counts.coin>=3)loot+=5;
+    if(line)dmg+=8;if(streakDmg)dmg+=streakDmg;if(jackpot){dmg+=20;loot+=20;}
+    if(has('templar')&&dmg)dmg++;if(has('bishop'))heal+=counts.potion||0;if(has('monk')&&counts.shield)block+=3;if(has('choir'))loot+=counts.coin||0;
+    if(game.equipment.weapon&&dmg)dmg+=2*((counts.dagger||0)+(counts.sword||0));if(game.equipment.heal)heal+=2*(counts.potion||0);if(game.equipment.coin)loot+=counts.coin||0;
+    dmg=Math.max(0,Math.floor(dmg));block=Math.max(0,Math.floor(block));heal=Math.max(0,Math.floor(heal));loot=Math.max(0,Math.floor(loot));
+    if(line||jackpot){const first=jackpot?0:effective.findIndex((id,i)=>i<effective.length-2&&id&&id===effective[i+1]&&id===effective[i+2]),last=jackpot?4:first+2;for(let i=first;i<=last;i++)flash('#reel-'+i,'settled',700);burst(506,450,jackpot?'#fff0a1':'#9ee3a1',jackpot?32:20);}
+    applyDamage(dmg);game.damage+=dmg;const gotHeal=Math.min(heal,Math.max(0,game.maxHp-game.hp));game.hp+=gotHeal;game.gold+=loot;game.coins+=loot;game.held.clear();
+    if(dmg){animateParty('hero-attack',300);$$('.enemy-member').forEach(e=>flash('#'+e.id,'foe-hit',500));flash('#scene','screen-hit',480);textFx((jackpot?'¡JACKPOT! ':line?'¡LÍNEA! ':critical?'¡CRÍTICO! ':'')+'−'+dmg,760,174);burst(754,226,jackpot?'#fff0a1':'#ffd472',jackpot?25:15);sound(jackpot?'win':'hit');}
+    if(gotHeal){textFx('+'+gotHeal,260,173,'#b8e889');burst(260,236,'#b7df83',10);sound('heal');}
+    if(loot){textFx('+'+loot+' ✦',500,160,'#ffe18b');burst(500,225,'#f3c55f',10);sound('coin');}
+    drawEnemies();update();
+    if(hpNow()===0){game.gold+=m.reward;game.coins+=m.reward;game.log=m.encounter+' derrotado. +'+m.reward+' fichas. La tienda está abierta.';sound('win');update();if(game.floor===maps.length-1){game.over=true;update();end(true);}else shop();return;}
+    const living=alive().length;let incoming=m.atk+(m.mechanic==='pack'?Math.max(0,living-1):0);
+    if(m.mechanic==='leap'&&!block)incoming+=2;if(m.mechanic==='rage'||m.mechanic==='boss'){game.rage=Math.min(7,game.rage+1);incoming+=game.rage;}
+    incoming+=Math.max(0,curse*2-game.up.ward);const siphon=(m.mechanic==='drain'||m.mechanic==='boss')&&!dmg?2:0;
+    if(has('keeper'))incoming=Math.max(0,incoming-1);if(game.equipment.armor)incoming=Math.max(0,incoming-2);incoming=Math.max(0,incoming-block);
+    game.hp=Math.max(0,game.hp-incoming-siphon);game.turn++;
+    if(incoming+siphon){animateParty('foe-hit',500);flash('#scene','screen-hit',480);textFx('−'+(incoming+siphon),260,173,'#ff8873');burst(260,235,'#e26453',12);sound(curse?'curse':'hit');}
+    const fell=living<aliveBefore?' · '+(aliveBefore-living)+' enemigo abatido':'';
+    game.log=(jackpot?'¡JACKPOT! +20 fichas · ':line?'¡LÍNEA! +8 daño · ':critical?'¡CRÍTICO! · ':'')+(streakDmg?'racha +'+streakDmg+' · ':'')+(dmg?dmg+' daño · ':'')+(block?block+' defensa · ':'')+(gotHeal?'+'+gotHeal+' vida · ':'')+(loot?'+'+loot+' fichas · ':'')+(curse?'maldición +'+Math.max(0,curse*2-game.up.ward)+' · ':'')+(siphon?'el espectro roba 2 · ':'')+'recibes '+(incoming+siphon)+' daño.'+fell;
+    update();if(!game.hp){game.over=true;end(false);}
+  }
+  function setDailyUrl(date){const u=new URL(location.href);if(date)u.searchParams.set('daily',date);else u.searchParams.delete('daily');history.replaceState(null,'',u);}
+  function startDaily(date=today()){const valid=validDate(date);if(!valid)return;if(game&&!game.over&&$('#modal').hidden&&(game.floor||game.turn>1||game.spinning)&&!confirm('Empezar el reto diario reiniciará esta partida. ¿Continuar?'))return;setDailyUrl(valid);fresh(false,valid);}
+  function startClassic(){setDailyUrl(null);fresh();}
+  async function share(){
+    if(game.mode!=='daily')return;const u=new URL(location.href);u.searchParams.set('daily',game.date);
+    const score=game.gold+game.floor*10+game.damage,result=game.floor===maps.length-1&&game.hp?'¡Cripta conquistada!':'Región '+(game.floor+1);
+    const msg='🗡️ LA CRIPTA DE HIERRO\nReto diario · '+dateLabel(game.date)+'\n'+result+' · '+score+' puntos · '+game.damage+' de daño.\nRacha diaria: '+streakRead()+' días.\n¿Puedes superar mi resultado?';
+    const button=$('#shareRun'),field=$('#shareFallback'),payload=msg+'\n'+u.href;field.hidden=true;field.value='';
+    try{if(navigator.share){await navigator.share({title:'Reto diario · La cripta de hierro',text:msg,url:u.href});button.textContent='Resultado compartido';}
+      else{let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(payload);copied=true;}}catch{}
+        if(!copied){field.value=payload;field.hidden=false;field.focus();field.select();copied=document.execCommand('copy');if(!copied){button.textContent='Texto listo para copiar';return;}field.hidden=true;button.focus();}
+        button.textContent='¡Copiado! Comparte el reto';}
+      setTimeout(()=>{if(button.isConnected)button.textContent='Compartir reto';},2200);
+    }catch(error){if(error.name!=='AbortError'){field.value=payload;field.hidden=false;field.focus();field.select();button.textContent='Texto listo para copiar';}}
+  }
+  function recruitId(){const available=['bishop','monk','keeper','choir'].filter(id=>!has(id));return available.length?available[(game.floor+game.party.length-1)%available.length]:null;}
+  function shop(){
+    const offers=[];$('#shareRun').hidden=true;$('#shareFallback').hidden=true;$('#modalTitle').textContent='La tienda del umbral';
+    $('#modalText').textContent='Una victoria te da una elección. Tienes '+game.gold+' fichas; puedes salir sin comprar.';
+    if(game.reelCount<5)offers.push({kind:'reel',id:'reel',name:'Desbloquear rodillo '+(game.reelCount+1),desc:'Añade un símbolo a cada giro. La fuerza de tu tirada crece.',cost:8+(game.reelCount-1)*3});
+    const id=game.party.length<4?recruitId():null;if(id){const r=roles[id];offers.push({kind:'recruit',id,name:'Reclutar: '+r.name,desc:r.role+' · '+r.skill,cost:r.cost});}
+    const item=gearList.find(x=>!game.owned.includes(x.id));if(item)offers.push({kind:'gear',id:item.id,name:item.name+' · '+item.slot,desc:item.skill,cost:item.cost});
+    const pool=relics.filter(x=>x.id!=='heart'||game.maxHp<64),upgrade=pool[Math.floor(rng()*pool.length)];offers.push({kind:'relic',id:upgrade.id,name:upgrade.name,desc:upgrade.desc,cost:upgrade.cost});
+    const choices=$('#choices');choices.replaceChildren();
+    for(const o of offers){
+      const b=document.createElement('button');b.type='button';b.className='choice';b.disabled=game.gold<o.cost;
+      const title=document.createElement('strong');title.textContent=o.name;const price=document.createElement('span');price.className='choice-price';price.textContent=o.cost+' fichas';const desc=document.createElement('small');desc.textContent=o.desc;b.append(title,price,desc);
+      b.addEventListener('click',()=>{
+        if(game.gold<o.cost)return;game.gold-=o.cost;
+        if(o.kind==='reel'){game.reelCount++;game.reels.push(roll());buildReels();game.log='El rodillo '+game.reelCount+' se une a la máquina.';}
+        else if(o.kind==='recruit'){game.party.push({id:o.id});drawParty();game.log=roles[o.id].name+' se une a tu cuadrilla.';}
+        else if(o.kind==='gear'){const g=gearList.find(x=>x.id===o.id);game.equipment[g.effect]=g;game.owned.push(g.id);game.log=g.name+' equipado: '+g.skill+'.';}
+        else if(o.id==='heart'){game.maxHp+=8;game.hp=Math.min(game.maxHp,game.hp+8);}
+        else if(o.id==='coin')game.up.coin++;else if(o.id==='ward')game.up.ward+=2;else game.up[o.id]+=o.id==='sword'?3:2;
+        sound('coin');nextFloor();
+      });choices.append(b);
+    }
+    $('#continue').textContent='Continuar sin comprar';$('#continue').onclick=nextFloor;$('#modal').hidden=false;
+    const first=choices.querySelector('button:not(:disabled)');if(first)first.focus();else $('#continue').focus();
+  }
+  function nextFloor(){
+    $('#modal').hidden=true;game.floor++;game.hp=Math.min(game.maxHp,game.hp+7);game.enemies=mapNow().members.map(id=>({id,hp:foes[id].hp,maxHp:foes[id].hp}));
+    game.turn=1;game.streak=0;game.rage=0;game.held.clear();game.spinning=false;game.log=mapNow().name+' · recuperas 7 de vida.';mapScene();enemySignature='';update();drawParty();buildReels();$('#spin').focus();
+  }
+  function recordBest(){const score=game.gold+game.floor*10+game.damage,best=bestRead();if(score>best){try{localStorage.setItem(bestKey,String(score));}catch{}$('#best').textContent=score;return score;}return best;}
+  function end(win){
+    const best=recordBest(),streak=recordStreak(),score=game.gold+game.floor*10+game.damage;
+    const daily=game.date?'Reto diario · '+dateLabel(game.date)+' · racha '+streak+' '+(streak===1?'día':'días')+'. ':'';
+    $('#dailyStreak').textContent=streak;$('#modalTitle').textContent=win?'¡La cripta es tuya!':'Fin de la partida';
+    $('#modalText').textContent=daily+(win?'Has vencido en seis regiones. ':'Alcanzaste la región '+(game.floor+1)+'. ')+game.party.length+' aventureros · '+game.reelCount+' rodillos · '+game.gold+' fichas · '+game.damage+' daño · puntuación '+score+' · récord '+best+'.';
+    $('#choices').replaceChildren();$('#shareRun').hidden=game.mode!=='daily';$('#shareFallback').hidden=true;$('#shareRun').textContent='Compartir reto';$('#continue').textContent=game.mode==='daily'?'Repetir reto':'Jugar otra vez';
+    $('#continue').onclick=()=>game.mode==='daily'?startDaily(game.date):startClassic();$('#modal').hidden=false;$('#continue').focus();
+  }
+  function fresh(focus=false,date=null){
+    clearInterval(game?.timer);$('#modal').hidden=true;$('#shareFallback').hidden=true;
+    game={floor:0,gold:0,hp:40,maxHp:40,enemies:[],reelCount:1,reels:[],held:new Set(),spinning:false,stopped:0,turn:1,rage:0,streak:0,damage:0,coins:0,up:{dagger:4,sword:6,shield:3,potion:6,coin:0,ward:0},party:[{id:'templar'}],equipment:{weapon:null,armor:null,heal:null,coin:null},owned:[],over:false,mode:date?'daily':'classic',date,rng:date?seeded('iron-crypt-shop:'+date):null,log:date?'El reto empieza con un rodillo y una cuadrilla de una persona.':'Empiezas con un rodillo. Derrota al grupo y busca aliados en la tienda.'};
+    game.enemies=mapNow().members.map(id=>({id,hp:foes[id].hp,maxHp:foes[id].hp}));game.reels=[roll()];enemySignature='';
+    buildReels();mapScene();update();drawParty();updateSound();if(focus)$('#spin').focus();
+  }
+  function fullscreen(){if(document.fullscreenElement){document.exitFullscreen?.();return;}document.documentElement.requestFullscreen?.().catch(()=>{game.log='El navegador no permitió la pantalla completa.';update();});}
+  try{soundOn=localStorage.getItem('ironCryptSoundV1')==='true';}catch{}
+  $('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('ironCryptSoundV1',String(soundOn));}catch{}updateSound();sound(soundOn?'resolve':'tap');});
+  $('#fullscreenBtn').addEventListener('click',fullscreen);document.addEventListener('fullscreenchange',()=>$('#fullscreenBtn').textContent=document.fullscreenElement?'⛶ salir':'⛶ pantalla');
+  $('#spin').addEventListener('click',spin);$('#reset').addEventListener('click',startClassic);$('#dailyBtn').addEventListener('click',()=>startDaily());$('#shareRun').addEventListener('click',share);
+  $('#modal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const list=[...$('#modal').querySelectorAll('button:not(:disabled),textarea:not([disabled]):not([hidden])')];if(!list.length)return;const first=list[0],last=list[list.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+  window.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='5'&&$('#modal').hidden){toggleHold(Number(e.key)-1);return;}if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&!e.target.closest?.('button,[role="button"],textarea')&&$('#modal').hidden){e.preventDefault();spin();}});
+  const initial=validDate(new URLSearchParams(location.search).get('daily'));fresh(false,initial);
+  if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
