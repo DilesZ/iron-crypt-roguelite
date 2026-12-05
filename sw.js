@@ -1,4 +1,4 @@
-const CACHE = 'iron-crypt-shell-v5';
+const CACHE = 'iron-crypt-shell-v6';
 const FILES = [
   './', './index.html', './style.css', './game.js', './manifest.webmanifest', './assets/crypt-icon.svg', './assets/share-card.svg', './assets/share-card.png',
   './assets/actors/skeleton/idle.png', './assets/actors/skeleton/walk-1.png', './assets/actors/skeleton/walk-2.png', './assets/actors/skeleton/walk-3.png', './assets/actors/skeleton/walk-4.png',

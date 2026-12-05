@@ -14,7 +14,7 @@ Un mini roguelite de fantasía oscura: fija símbolos en una máquina de cinco r
 
 Los rodillos avanzan a un ritmo legible para que puedas elegir cuándo fijar cada uno. La racha de críticos acumula hasta +12 daño. Entre combates aparecen tres reliquias aleatorias. El tono del escenario cambia en cada piso. Las teclas 1–5 reservan o liberan rodillos; la barra espaciadora inicia el giro o fija el siguiente. **Sonido** activa efectos generados localmente. **Pantalla** cambia a pantalla completa. El récord y la preferencia de sonido se guardan en el almacenamiento local del navegador.
 
-El reto usa la fecha de Madrid como semilla y fija el resultado de cada rodillo antes de animarlo, así que los tiempos de parada y el rendimiento del dispositivo no cambian la tirada diaria. El enlace `?daily=AAAA-MM-DD` vuelve a abrir el reto de esa fecha. Los resultados se comparten desde el dispositivo; no se envían a un servidor.
+El reto usa la fecha de Madrid como semilla y fija el resultado de cada rodillo antes de animarlo, así que los tiempos de parada y el rendimiento del dispositivo no cambian la tirada diaria. El enlace `?daily=AAAA-MM-DD` vuelve a abrir el reto de esa fecha. La racha diaria se guarda en el dispositivo y avanza al terminar un reto; los resultados compartidos no se envían a un servidor.
 
 ## Ejecutar
 
