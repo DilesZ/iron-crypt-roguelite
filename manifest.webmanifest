@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "La cripta de hierro",
+  "short_name": "La Cripta",
+  "description": "Un roguelite de rodillos y combate en una cripta maldita.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#160e0b",
+  "theme_color": "#160e0b",
+  "icons": [{ "src": "assets/crypt-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
