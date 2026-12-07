@@ -1,99 +1,97 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#160e0b"><meta name="description" content="Empieza con un rodillo, recluta una cuadrilla y ábrete paso por seis regiones de la cripta."><meta name="color-scheme" content="dark"><link rel="icon" href="assets/crypt-icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><title>La cripta de hierro — Roguelite de rodillos</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100f16">
+  <meta name="description" content="La cripta de hierro: invoca una cuadrilla con la rueda, fusiónala y resiste oleadas en un roguelite de fantasía oscura.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/crypt-icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
-  <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La cripta de hierro"><meta property="og:title" content="La cripta de hierro — Una cuadrilla contra la cripta"><meta property="og:description" content="Empieza con un rodillo. Equipa a tu grupo, recluta aliados y conquista seis regiones."><meta property="og:url" content="https://juego-silk-six.vercel.app/"><meta property="og:image" content="https://juego-silk-six.vercel.app/assets/share-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="La cripta de hierro: un roguelite de rodillos de fantasía oscura">
-  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="La cripta de hierro — Una cuadrilla contra la cripta"><meta name="twitter:description" content="Empieza con un rodillo. Equipa a tu grupo, recluta aliados y conquista seis regiones."><meta name="twitter:image" content="https://juego-silk-six.vercel.app/assets/share-card.png">
+  <title>La cripta de hierro — Roguelite de cuadrilla</title>
+  <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La cripta de hierro">
+  <meta property="og:title" content="La cripta de hierro — La rueda despierta"><meta property="og:description" content="Haz girar la rueda. Forma tu ejército. Sobrevive a seis regiones y doce oleadas.">
+  <meta property="og:url" content="https://juego-silk-six.vercel.app/"><meta property="og:image" content="https://juego-silk-six.vercel.app/assets/share-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="La cripta de hierro: invoca aliados, fusiónalos y sobrevive a seis regiones en una tragaperras de 3 por 3">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="La cripta de hierro"><meta name="twitter:description" content="Haz girar la rueda. Forma tu cuadrilla. Sobrevive a la cripta."><meta name="twitter:image" content="https://juego-silk-six.vercel.app/assets/share-card.png">
 </head>
 <body>
   <main class="page">
-    <header class="mast"><div class="brand"><div class="brand-crest">⚔</div><div>LA CRIPTA DE HIERRO<div class="subtitle">una máquina maldita · edición de taberna</div></div></div><div class="mast-tools"><div class="stats"><span>piso<strong id="floor">01</strong></span><span>fichas<strong id="gold">0</strong></span><span>récord<strong id="best">—</strong></span><span title="Días seguidos completando retos diarios">racha<strong id="dailyStreak">0</strong></span></div><button class="tool-btn" id="soundBtn" type="button" aria-pressed="false" title="Activar efectos de sonido">♫ sonido</button><button class="tool-btn" id="fullscreenBtn" type="button" title="Pantalla completa">⛶ pantalla</button></div></header>
-    <section class="cabinet" aria-label="Máquina recreativa de combate">
-      <svg id="scene" class="scene" viewBox="0 0 1000 570" role="group" aria-label="Escena de combate y máquina recreativa con un rodillo desbloqueable" xmlns="http://www.w3.org/2000/svg">
-        <title>La cripta de hierro, combate por rodillos</title><desc>Empieza con un rodillo. Lucha en grupo, recluta aliados y desbloquea hasta cinco.</desc>
-        <defs>
-          <linearGradient id="wood" x2="1" y2="1"><stop stop-color="#9c6935"/><stop offset=".2" stop-color="#58371e"/><stop offset=".52" stop-color="#2e1d13"/><stop offset=".82" stop-color="#684322"/><stop offset="1" stop-color="#25170f"/></linearGradient>
-          <linearGradient id="screenSky" x2="0" y2="1"><stop stop-color="#27283b"/><stop offset=".48" stop-color="#765047"/><stop offset=".79" stop-color="#d08a50"/><stop offset="1" stop-color="#49312b"/></linearGradient>
-          <linearGradient id="screenGlass" x2="0" y2="1"><stop stop-color="#ffdf9a" stop-opacity=".2"/><stop offset=".25" stop-color="#ffdf9a" stop-opacity="0"/><stop offset="1" stop-color="#140d0b" stop-opacity=".23"/></linearGradient>
-          <linearGradient id="reelPaper" x2="0" y2="1"><stop stop-color="#f2e5c4"/><stop offset=".5" stop-color="#d9c59a"/><stop offset="1" stop-color="#bea676"/></linearGradient>
-          <radialGradient id="moonGlow"><stop stop-color="#fff4c4" stop-opacity=".8"/><stop offset="1" stop-color="#ffc75a" stop-opacity="0"/></radialGradient>
-          <filter id="goldGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
-          <clipPath id="screenClip"><rect x="37" y="82" width="926" height="251" rx="8"/></clipPath>
-          <pattern id="woodgrain" width="150" height="35" patternUnits="userSpaceOnUse"><path d="M0 10C36 2 65 19 111 8s27-2 39 0M18 29c24-8 43 2 68-3" fill="none" stroke="#d49a4e" stroke-opacity=".13" stroke-width="2"/><circle cx="128" cy="23" r="3" fill="none" stroke="#dfae5a" stroke-opacity=".16"/></pattern>
-          <symbol id="icon-dagger" viewBox="0 0 48 48"><path d="m25 3 8 20-8 7-8-7z" fill="#dce4df" stroke="#56646b" stroke-width="2"/><path d="m25 7 3 15-3 3-3-3z" fill="#fff4d1"/><path d="M21 27h8v4h-8zM23 31h4v11h-4z" fill="#83502b" stroke="#36221b" stroke-width="2"/><path d="M18 40h14v4H18z" fill="#c68c43" stroke="#50331d" stroke-width="2"/></symbol>
-          <symbol id="icon-sword" viewBox="0 0 48 48"><path d="M24 2 35 25l-8 8h-6l-8-8z" fill="#f0d788" stroke="#6e532c" stroke-width="2"/><path d="m24 7 5 17-5 5-5-5z" fill="#fff3c6"/><path d="M17 29h14v4H17z" fill="#c49a52" stroke="#60401f" stroke-width="2"/><path d="M22 33h4v9h-4z" fill="#633d25" stroke="#382114" stroke-width="2"/><path d="M18 40h12v4H18z" fill="#dfb65f" stroke="#60401f" stroke-width="2"/></symbol>
-          <symbol id="icon-shield" viewBox="0 0 48 48"><path d="M8 9 24 4l16 5v13c0 11-7 18-16 23C15 40 8 33 8 22z" fill="#66899a" stroke="#263c46" stroke-width="3"/><path d="M13 13 24 9l11 4v9c0 7-4 12-11 16-7-4-11-9-11-16z" fill="#aec6c6"/><path d="M22 10h4v29h-4zM13 21h22v4H13z" fill="#d1aa5d"/><path d="m24 15 5 7-5 8-5-8z" fill="#eee0ae" stroke="#86652d" stroke-width="2"/></symbol>
-          <symbol id="icon-potion" viewBox="0 0 48 48"><path d="M18 4h12v6h-3v7c7 3 12 9 12 17v6c0 3-2 5-5 5H14c-3 0-5-2-5-5v-6c0-8 5-14 12-17v-7h-3z" fill="#9c3e42" stroke="#512b29" stroke-width="3"/><path d="M19 5h10v5H19z" fill="#e4c881" stroke="#6b4c29" stroke-width="2"/><path d="M13 32c5-3 8 2 13 0s7-2 11 0v7H13z" fill="#ed8a66"/><path d="m18 22 4-4h5l4 4-4 3h-5z" fill="#ffd7a0" opacity=".8"/></symbol>
-          <symbol id="icon-coin" viewBox="0 0 48 48"><ellipse cx="24" cy="36" rx="16" ry="7" fill="#9c6427" stroke="#573719" stroke-width="2"/><path d="M8 29c0-4 7-7 16-7s16 3 16 7v7c0 4-7 7-16 7S8 40 8 36z" fill="#d09130" stroke="#67421e" stroke-width="2"/><ellipse cx="24" cy="28" rx="16" ry="7" fill="#f1c859" stroke="#80531c" stroke-width="2"/><ellipse cx="24" cy="28" rx="11" ry="4" fill="none" stroke="#ffe89a" stroke-width="2"/><path d="M23 23v10m4-8c-1-2-6-2-6 0 0 3 6 1 6 4 0 3-5 3-7 1" fill="none" stroke="#936023" stroke-width="2"/></symbol>
-          <symbol id="icon-wild" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#543d71" stroke="#251a35" stroke-width="3"/><circle cx="24" cy="24" r="13" fill="#9172b7" stroke="#e6d0ff" stroke-width="2"/><path d="m24 8 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#fff0ad" stroke="#785392" stroke-width="2"/><circle cx="24" cy="24" r="3" fill="#fff"/></symbol>
-          <symbol id="icon-skull" viewBox="0 0 48 48"><path d="M9 22a15 15 0 1 1 30 0c0 7-4 10-7 13v6H16v-6c-4-3-7-7-7-13z" fill="#e0d1ad" stroke="#5d4c37" stroke-width="3"/><path d="M12 22c1-8 6-12 12-12s11 4 12 12c-3 1-5 4-8 4-2 0-3-2-4-2s-2 2-4 2-5-3-8-4z" fill="#c0af8c"/><circle cx="18" cy="25" r="4" fill="#292020"/><circle cx="30" cy="25" r="4" fill="#292020"/><path d="m24 28-3 5h6z" fill="#52352d"/><path d="M19 35h10v5H19z" fill="#eee0bc"/><path d="M22 35v5m4-5v5" stroke="#76634a" stroke-width="2"/></symbol>
-          <symbol id="tiny-star" viewBox="0 0 20 20"><path d="m10 0 2.4 6.8L20 10l-7.6 2.2L10 20l-2.4-7.8L0 10l7.6-3.2z" fill="#ffe6a0"/></symbol>
-          <pattern id="stoneTiles" width="64" height="64" patternUnits="userSpaceOnUse"><image id="floorTile" href="assets/gothic-pack/assets/tilesets/gothic-stone-floor.png" width="64" height="64" class="pixel-asset"/></pattern>
-        </defs>
-        <!-- Cabinet body and glowing marquee -->
-        <rect width="1000" height="570" rx="14" fill="url(#wood)" stroke="#d4a44e" stroke-width="5"/><rect x="7" y="7" width="986" height="556" rx="10" fill="url(#woodgrain)" stroke="#392315" stroke-width="4"/>
-        <rect x="18" y="15" width="964" height="54" rx="8" fill="#24160f" stroke="#c09144" stroke-width="3"/><rect x="25" y="21" width="950" height="42" rx="5" fill="#382315" stroke="#75502b"/>
-        <path d="M38 43h75m774 0h75" stroke="#bd8740" stroke-width="2"/><use href="#tiny-star" x="117" y="32" width="16" height="16"/><use href="#tiny-star" x="867" y="32" width="16" height="16"/>
-        <text x="500" y="48" text-anchor="middle" fill="#f2d18a" font-family="Georgia" font-weight="bold" font-size="25" letter-spacing="5">LA CRIPTA DE HIERRO</text>
-        <g fill="#f6ca66" filter="url(#goldGlow)"><circle class="cabinet-light" cx="45" cy="43" r="4"/><circle class="cabinet-light" cx="70" cy="43" r="4"/><circle class="cabinet-light" cx="95" cy="43" r="4"/><circle class="cabinet-light" cx="905" cy="43" r="4"/><circle class="cabinet-light" cx="930" cy="43" r="4"/><circle class="cabinet-light" cx="955" cy="43" r="4"/></g>
-        <!-- Main screen: a layered, illustrated graveyard -->
-        <rect x="27" y="75" width="946" height="265" rx="12" fill="#100c0b" stroke="#d0a04e" stroke-width="4"/><g clip-path="url(#screenClip)">
-          <rect id="sceneSky" x="37" y="82" width="926" height="251" fill="url(#screenSky)"/>
-          <circle class="moon-glow" cx="788" cy="145" r="77" fill="url(#moonGlow)"/><circle cx="788" cy="145" r="22" fill="#f2d9a3"/><path d="M775 132q14-11 27 1-8 3-8 11 0 9 10 14-18 7-29-8" fill="#e6d3ac" opacity=".6"/>
-          <g fill="#313044" opacity=".82"><path d="m37 233 100-85 58 45 80-74 93 89 95-98 97 91 97-86 94 79 82-64 130 105v64H37z"/><path d="m37 250 122-64 92 45 103-59 110 67 83-70 118 67 110-49 112 56v40H37z" fill="#403241"/></g>
-          <g fill="#33282f" stroke="#29212b" stroke-width="4"><path d="M104 239v-48h20v48m-26-48h32l-7-12h-18zM154 236v-72h22v72m-27-72h32l-8-16h-16z"/><path d="M852 238v-65h18v65m-23-65h28l-7-12h-14zM897 241v-86h20v86m-26-86h32l-8-14h-17z"/><path d="m640 235 9-91 17-15 17 15 9 91h-16l-7-62-8 62z"/></g>
-          <g fill="#f3bb6c" opacity=".72"><rect x="111" y="208" width="6" height="11"/><rect x="161" y="187" width="7" height="12"/><rect x="901" y="179" width="8" height="13"/><rect x="859" y="193" width="6" height="10"/></g>
-          <!-- distant bare trees -->
-          <g fill="none" stroke="#34262b" stroke-width="7" stroke-linecap="square"><path d="M242 252v-56m0 23-22-21m22 13 20-25m-20 1-13-22m13 8 15-18M563 252v-63m0 26-19-24m19 17 21-26m-21 7-14-20m14 5 17-17"/></g>
-          <!-- graveyard silhouettes -->
-          <path d="M37 258q60-22 115-7 78-18 130 0 69-20 133-2 75-25 148-1 75-17 127 1 104-24 273 8v77H37z" fill="#282128"/>
-          <g fill="#6b554d" stroke="#30242b" stroke-width="4"><path d="M79 271v-19q0-12 12-12t12 12v19z"/><path d="M133 269v-27q0-10 10-10t10 10v27z"/><path d="M868 270v-25q0-11 12-11t12 11v25z"/><path d="M916 272v-17q0-10 9-10t9 10v17z"/></g>
-          <g stroke="#422e2d" stroke-width="5" opacity=".85"><path d="M46 282h910M83 270v15m25-15v15m-25-10h25M875 269v15m23-15v15m-23-10h23"/></g>
-          <rect class="fog" x="37" y="245" width="925" height="46" fill="#d6b189" opacity=".13" filter="url(#softShadow)"/>
-          <!-- Free CC0 cathedral details layered into the graveyard scene -->
-          <image id="mapBuilding" href="assets/gothic-pack/assets/buildings/gothic-cathedral-facade.png" x="411" y="137" width="154" height="176" opacity=".8" class="pixel-asset"/>
-          <image id="mapDoor" href="assets/gothic-pack/assets/buildings/gothic-crypt-entrance.png" x="434" y="215" width="107" height="107" opacity=".78" class="pixel-asset"/>
-          <image id="mapDecoration" href="assets/gothic-pack/assets/environment/gothic-gargoyle.png" x="852" y="205" width="76" height="91" opacity=".82" class="pixel-asset"/>
-          <image id="mapProp" href="assets/gothic-pack/assets/environment/gothic-iron-candelabra.png" x="590" y="226" width="50" height="100" class="pixel-asset"/>
-          <!-- moonlit stone floor -->
-          <path d="M37 287q135-23 245-2 111-18 213 1 128-21 231-1 105-16 237 4v44H37z" fill="#4a3733"/><path d="M37 298q122-17 234 0t236 0 237 0 219 0v35H37z" fill="#31262a"/>
-          <g fill="none" stroke="#71534a" stroke-width="2" opacity=".7"><path d="m65 317 68-10 38 6 21-18m47 38 35-22 43 4 17-16m55 36 37-29 48 9 29-19m70 39 31-23 65-1 15-18m85 31 44-27 56 7 32-19m37 33 47-20 53 5"/><path d="M37 328h925"/></g>
-          <rect x="37" y="299" width="926" height="34" fill="url(#stoneTiles)" opacity=".42"/><image id="mapTomb" href="assets/gothic-pack/assets/environment/gothic-stone-tomb.png" x="344" y="275" width="86" height="57" opacity=".72" class="pixel-asset"/>
-          <rect id="biomeTint" x="37" y="82" width="926" height="251" fill="#526b9a" opacity=".15" style="mix-blend-mode:screen;transition:fill .8s ease" pointer-events="none"/>
-          <!-- Old gravestone lights -->
-          <g class="torch-flame"><path d="M61 265v-28h8v28m-14-26h20l-4-10h-12z" fill="#493020"/><path d="M64 230q-9-11 1-22 2 6 6 9 4 6-1 13z" fill="#e18343"/><path d="M66 229q-4-7 1-11 5 6 1 11z" fill="#ffdf83"/></g>
-          <g class="torch-flame"><path d="M927 264v-31h8v31m-14-29h20l-4-10h-12z" fill="#493020"/><path d="M930 229q-9-11 1-22 2 6 6 9 4 6-1 13z" fill="#e18343"/><path d="M932 228q-4-7 1-11 5 6 1 11z" fill="#ffdf83"/></g>
-          <!-- Los grupos de aventureros y enemigos se dibujan con sus sprites CC0. -->
-          <rect x="37" y="82" width="926" height="251" fill="url(#screenGlass)" pointer-events="none"/>
-          <!-- Cuadrilla jugadora y oleadas de enemigos -->
-          <g id="partySprites"></g><g id="enemySprites"></g>
-          <!-- UI glass badges -->
-          <rect x="52" y="94" width="202" height="31" rx="5" fill="#17151bc9" stroke="#c59a54" stroke-width="2"/><text x="64" y="108" fill="#f3dfb2" font-size="10" font-weight="bold">CUADRILLA</text><rect x="64" y="114" width="172" height="5" rx="2" fill="#344332"/><rect id="playerBar" x="64" y="114" width="172" height="5" rx="2" fill="#8eb46a"/><text id="playerHp" x="243" y="120" text-anchor="end" fill="#ead7ad" font-size="10">40 / 40</text><text id="buildStatus" x="64" y="136" fill="#d3a868" font-size="9" letter-spacing=".6">1 ALIADO · 1 / 5 RODILLOS</text>
-          <rect x="744" y="94" width="202" height="31" rx="5" fill="#17151bc9" stroke="#c59a54" stroke-width="2"/><text id="enemyName" x="758" y="108" fill="#f3dfb2" font-size="12" font-weight="bold">GUARDIA DE HUESO</text><rect x="758" y="114" width="172" height="5" rx="2" fill="#493332"/><rect id="enemyBar" x="758" y="114" width="172" height="5" rx="2" fill="#cb5444"/><text id="enemyHp" x="934" y="120" text-anchor="end" fill="#ead7ad" font-size="10">14 / 14</text><text id="enemyTrait" x="758" y="136" fill="#d3a868" font-size="9" letter-spacing=".6">ATAQUE EN GRUPO</text>
-          <rect x="388" y="91" width="224" height="25" rx="12" fill="#1f1b1bd9" stroke="#bc9149"/><circle cx="403" cy="103" r="3" fill="#e0aa53"/><text id="turnLabel" x="500" y="107" text-anchor="middle" fill="#f1d391" font-size="12" font-weight="bold" letter-spacing="2">TURNO 1</text><circle cx="597" cy="103" r="3" fill="#e0aa53"/><text id="mapName" x="500" y="138" text-anchor="middle" fill="#ffe6ad" font-size="10" font-weight="bold" letter-spacing="1.5">CRIPTA DE LOS HUESOS</text>
-          <g class="shine"><path d="M39 85h360L200 332H39z" fill="#fff3d4" opacity=".12"/></g>
-          <g id="fx-layer" pointer-events="none"></g>
-        </g>
-        <rect x="39" y="82" width="922" height="251" rx="7" fill="none" stroke="#e0b35d" stroke-opacity=".7" stroke-width="2"/>
-        <!-- ornate screen screws --> <g fill="#e2b260" stroke="#402718" stroke-width="2"><circle cx="36" cy="81" r="5"/><circle cx="964" cy="81" r="5"/><circle cx="36" cy="333" r="5"/><circle cx="964" cy="333" r="5"/></g>
-        <!-- Slot machine deck -->
-        <rect x="29" y="350" width="942" height="197" rx="12" fill="#24160f" stroke="#d1a04d" stroke-width="4"/><rect x="37" y="358" width="926" height="180" rx="8" fill="#3a2516" stroke="#694422" stroke-width="2"/><path d="M48 383h904" stroke="#b3833c" stroke-opacity=".55"/>
-        <text x="500" y="375" text-anchor="middle" fill="#f0cf82" font-size="11" font-weight="bold" letter-spacing="4">RODILLOS DEL DESTINO</text><text x="58" y="375" fill="#d1a755" font-size="9">ᚠ</text><text x="942" y="375" text-anchor="end" fill="#d1a755" font-size="9">ᚠ</text>
-        <g id="reels"></g>
-        <rect x="41" y="516" width="918" height="15" rx="5" fill="#20130d" stroke="#7b542c" stroke-width="2"/><text id="slotStatus" x="500" y="527" text-anchor="middle" fill="#c7a568" font-size="8" letter-spacing="2">HAZ CLIC EN UN SÍMBOLO PARA GUARDARLO</text><text id="holdStatus" x="54" y="527" fill="#f4d184" font-size="8">RESERVAS 0 / 2</text>
-        <!-- cabinet base --> <path d="M31 551h938l-12 12H43z" fill="#1b120c" stroke="#aa7b3b" stroke-width="2"/><circle cx="56" cy="554" r="3" fill="#e8b754"/><circle cx="944" cy="554" r="3" fill="#e8b754"/>
-      </svg>
-      <button class="main-btn" id="spin">Girar</button><div class="run-modes"><button class="daily-btn" id="dailyBtn" type="button" aria-pressed="false">✦ Reto diario</button><button class="reset-btn" id="reset" type="button">Partida libre</button></div><div class="build-strip" aria-label="Arsenal actual"><span class="build-label">ARSENAL</span><span id="buildLine" aria-live="polite">Un rodillo · Daga 4 · Espada 6</span></div><div class="party-strip"><span class="party-label">CUADRILLA</span><span id="partyLine" aria-live="polite">Templario · Guardián</span><span class="gear-label">EQUIPO</span><span id="gearLine" aria-live="polite">Sin equipo</span></div>
-      <div class="message" id="message" aria-live="polite">Empiezas con un rodillo. Derrota al grupo y busca aliados en la tienda.</div><p class="hint" id="runHint">Un giro por turno · desbloquea rodillos y aliados · espacio para girar y detener</p>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="La cripta de hierro, inicio">
+        <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
+        <span class="brand-copy"><strong>LA CRIPTA DE HIERRO</strong><small>La rueda despierta</small></span>
+      </a>
+      <div class="run-stats" aria-label="Progreso de la partida">
+        <div class="stat"><small>REGIÓN</small><strong id="floor">1/6</strong></div>
+        <div class="stat"><small>OLEADA</small><strong id="wave">01</strong></div>
+        <div class="stat"><small>BRASAS</small><strong id="gold">0</strong></div>
+        <div class="stat"><small>RÉCORD</small><strong id="best">—</strong></div>
+      </div>
+      <div class="top-tools">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" title="Activar sonido" aria-label="Activar sonido">♫</button>
+        <button class="icon-btn fullscreen-btn" id="fullscreenBtn" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+      </div>
+    </header>
+
+    <section class="arena" id="arena" aria-label="Campo de batalla">
+      <div class="arena-sky"></div><div class="arena-moon"></div><div class="arena-mountains"></div>
+      <img class="arena-building" id="mapBuilding" alt="" aria-hidden="true">
+      <img class="arena-decoration" id="mapDecoration" alt="" aria-hidden="true">
+      <div class="arena-fog fog-one"></div><div class="arena-fog fog-two"></div>
+      <div class="arena-ground"></div>
+      <div class="arena-header">
+        <div class="location"><span class="location-pin">✦</span><div><small>EN LAS PROFUNDIDADES</small><h1 id="mapName">CRIPTA DE LOS HUESOS</h1></div></div>
+        <div class="wave-track" aria-label="Progreso por las regiones"><div class="region-dots" id="regionDots"></div><span id="waveLabel">OLEADA 1 · EXPLORACIÓN</span></div>
+      </div>
+      <div class="battlefield">
+        <div class="combat-side allies-side"><div class="side-label"><span>TU CUADRILLA</span><span class="health-total" id="partyHealth">40 / 40</span></div><div class="combatants" id="partySprites" aria-label="Aliados"></div></div>
+        <div class="arena-vs" aria-hidden="true"><span>VS</span></div>
+        <div class="combat-side foes-side"><div class="side-label"><span id="enemyName">LA GUARDIA DEL OSARIO</span><span class="health-total enemy-total" id="enemyHp">12 / 12</span></div><div class="combatants" id="enemySprites" aria-label="Enemigos"></div></div>
+      </div>
+      <div class="arena-bottom"><div class="combat-feed" id="message" role="status" aria-live="polite">La rueda espera. Hazla girar para invocar a tu cuadrilla.</div><div class="enemy-intent" id="enemyIntent"><span class="intent-glyph">⚔</span><span id="enemyTrait">La manada avanza</span></div></div>
+      <div class="impact-layer" id="impactLayer" aria-hidden="true"></div>
     </section>
-    <div class="under"><span><b>†</b> daga · <b>⚔</b> espada · <b>◈</b> defensa · <b>♜</b> poción · <b>$</b> ficha · <b>☠</b> maldición · <b>✧</b> comodín</span><span><b>Tres iguales</b> son crítico · <b>Línea de 3</b> +8 daño · <b>5 iguales</b> jackpot +20 fichas</span></div>
-    <details class="help-panel"><summary>Guía de la cripta <span>rodillos, cuadrilla y combate</span></summary><div class="help-grid"><article><h2>Empieza desde cero</h2><p>La partida comienza con <b>un rodillo</b>. Cada victoria abre una tienda con mejoras, aliados, equipo y el siguiente rodillo. Desbloquearás hasta cinco y reservarás hasta dos símbolos entre turnos.</p></article><article><h2>La cuadrilla</h2><p>El <b>templario</b> mejora el daño de armas; el <b>obispo</b> cura más; el <b>monje</b> refuerza los escudos; el <b>guardián</b> amortigua golpes; el <b>corista</b> gana fichas extra. Recluta hasta cuatro aventureros.</p></article><article><h2>La tirada</h2><p>Daga <b>21%</b> · Espada <b>16%</b> · Escudo <b>17%</b> · Poción <b>14%</b> · Ficha <b>16%</b> · Calavera <b>10%</b> · Comodín <b>6%</b>. El comodín copia el símbolo de mayor valor de la tirada.</p></article><article><h2>Seis regiones</h2><p>Los enemigos luchan en grupos y tienen reglas propias. Cambia de equipo en la tienda, combina habilidades y sobrevive hasta el jefe final. Los retos diarios comparten sus símbolos con todos.</p></article></div></details>
+
+    <section class="play-layout" aria-label="Preparación de la cuadrilla">
+      <article class="machine-panel">
+        <div class="panel-title"><div><small>PACTO DE HIERRO</small><h2>La rueda de invocación</h2></div><div class="reel-count"><strong id="reelCount">1 / 3</strong><span>rodillos activos</span></div></div>
+        <div class="reel-frame">
+          <div class="reel-headings" id="reelHeadings"><span>LA RUEDA ESCOGE A TUS ALIADOS</span><span>FIJA SÍMBOLOS PARA EL PRÓXIMO GIRO</span></div>
+          <div class="reel-board" id="reels" role="group" aria-label="Rodillos de invocación"></div>
+          <div class="reel-rail" aria-hidden="true"><span></span><i></i><span></span></div>
+          <div class="board-foot"><span id="slotStatus">3 símbolos por rodillo · los duplicados ascienden</span><span id="holdStatus">FIJAS 0 / 1</span></div>
+        </div>
+        <div class="spin-row"><button class="spin-button" id="spin" type="button"><span class="spin-icon">⟳</span><span>GIRAR LA RUEDA</span><kbd>ESPACIO</kbd></button><span class="spin-caption" id="runHint">Cada giro invoca aliados y desencadena un combate automático.</span></div>
+        <div class="machine-actions"><button class="text-action" id="dailyBtn" type="button" aria-pressed="false">✦ Reto diario</button><span class="action-sep"></span><button class="text-action" id="shareRun" type="button" hidden>Compartir resultado</button><button class="text-action" id="reset" type="button">Abandonar run</button><span class="sound-note" id="modeNote">Una run · seis regiones · tres rodillos</span></div>
+        <textarea id="shareFallback" aria-label="Resultado para copiar" hidden readonly></textarea>
+      </article>
+
+      <aside class="run-panel">
+        <section class="roster-section">
+          <div class="section-heading"><div><small>EL EJÉRCITO</small><h2>Cuadrilla</h2></div><span id="buildStatus" class="tiny-count">1 / 8</span></div>
+          <div class="roster-list" id="partyRoster"></div>
+          <div class="empty-roster" id="emptyRoster" hidden>La rueda aún debe escoger al siguiente aliado.</div>
+        </section>
+        <section class="loadout-section">
+          <div class="section-heading compact-heading"><div><small>TESOROS DE LA CRIPTA</small><h2>Objetos y núcleos</h2></div><span class="relic-mark">◇</span></div>
+          <div class="loadout-list" id="inventory"></div>
+        </section>
+        <section class="synergy-panel"><div class="synergy-head"><span class="synergy-glyph">✧</span><div><small>SINERGIA ACTUAL</small><strong id="synergyName">La primera llama</strong></div></div><p id="synergyText">Una cuadrilla nace con una sola chispa. Los duplicados la harán arder.</p><div class="synergy-meter"><span id="synergyMeter"></span></div><div class="synergy-foot"><span id="synergyCount">0 / 3 clases</span><span id="partyBarLabel">VIDA 100%</span></div></section>
+      </aside>
+    </section>
+
+    <footer class="bottom-note"><span>La muerte es permanente. Las decisiones, tuyas.</span><span><b>1–9</b> fijar símbolo <i>·</i> <b>Espacio</b> girar <i>·</i> Toca los símbolos para retenerlos</span></footer>
   </main>
-  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText" hidden><div class="modal-card"><h2 id="modalTitle">El enemigo ha caído</h2><p id="modalText"></p><div class="choices" id="choices"></div><button class="continue share-btn" id="shareRun" type="button" hidden>Compartir reto</button><textarea id="shareFallback" class="share-fallback" rows="4" aria-label="Resultado y enlace del reto para copiar" readonly hidden></textarea><button class="continue" id="continue">Seguir sin comprar</button></div></div>
+
+  <div class="modal" id="modal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+      <div class="modal-ornament" aria-hidden="true">✦</div><small class="modal-kicker" id="modalKicker">LA CRIPTA OFRECE UN PACTO</small><h2 id="modalTitle">Elige tu recompensa</h2><p id="modalText">Escoge una sola reliquia para la siguiente oleada.</p>
+      <div class="choices" id="choices"></div>
+      <button class="continue" id="continue" type="button">Continuar</button>
+      <div class="modal-foot" id="modalFoot">La cripta cambia con cada partida.<span id="dailyStreak"></span></div>
+    </section>
+  </div>
   <script src="game.js" defer></script>
 </body>
 </html>
-

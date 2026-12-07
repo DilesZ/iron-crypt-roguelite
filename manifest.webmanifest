@@ -2,12 +2,12 @@
   "id": "./",
   "name": "La cripta de hierro",
   "short_name": "La Cripta",
-  "description": "Un roguelite de rodillos y combate en una cripta maldita. Juega el reto diario con la misma tirada para todos.",
+  "description": "Un roguelite de rodillos y combate automático. Invoca aliados, fusiónalos y resiste seis regiones de la cripta.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#160e0b",
-  "theme_color": "#160e0b",
+  "background_color": "#100f16",
+  "theme_color": "#100f16",
   "icons": [{ "src": "assets/crypt-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
